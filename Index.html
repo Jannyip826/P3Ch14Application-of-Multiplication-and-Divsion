@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>乘除應用題大冒險｜小三數學樂園</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Nunito for friendly rounded numbers -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Nunito"', 'sans-serif'],
+            num: ['"Nunito"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFBF2',
+            skyplay: '#38BDF8',
+            sunshine: '#FACC15',
+            mint: '#34D399',
+            coral: '#FB7185',
+            lavender: '#A78BFA',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FFFBF2;
+      background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px), radial-gradient(#BAE6FD 1.5px, #FFFBF2 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      font-family: 'Noto Sans TC', 'Nunito', sans-serif;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    /* Playful 3D button press effect */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes targetFlash {
+      0%, 100% { transform: scale(1); background-color: transparent; }
+      35% { transform: scale(1.28); background-color: #FECDD3; color: #BE123C; border-radius: 0.5rem; padding: 0 0.35rem; }
+    }
+    .animate-target-flash {
+      animation: targetFlash 0.65s ease-in-out 2;
+    }
+
+    /* Keyword highlight style */
+    .kw-highlight {
+      background: linear-gradient(180deg, rgba(255,255,255,0) 45%, #FDE047 45%);
+      font-weight: 900;
+      color: #B45309;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Scratchpad canvas */
+    #scratchCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #FFFFFF;
+      background-image: linear-gradient(#E2E8F0 1px, transparent 1px), linear-gradient(90deg, #E2E8F0 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Confetti canvas overlay */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Floating Toast Notification -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-amber-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition">
+          🧮
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-slate-800 leading-tight">乘除應用題大冒險</h1>
+          <p class="text-xs font-bold text-sky-600">香港小學三年級數學樂園</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" title="開關音效"
+          class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-sky-700 font-bold text-sm flex items-center gap-1 transition">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">音效開</span>
+        </button>
+
+        <!-- Home Button (hidden on home view) -->
+        <button id="headerHomeBtn" onclick="goHome()" class="hidden p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-amber-800 font-bold text-sm transition">
+          🏠 主頁
+        </button>
+
+        <!-- Teacher Custom Question Button (shown on home view) -->
+        <button id="teacherBtn" onclick="openTeacherModal()"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 text-slate-600 font-bold text-xs sm:text-sm flex items-center gap-1 transition">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">老師自訂題目</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6">
+
+    <!-- ==================== VIEW 1: HOME SCREEN ==================== -->
+    <section id="view-home" class="space-y-6 animate-pop">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 p-6 sm:p-8 text-white shadow-xl border-4 border-white">
+        <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="space-y-2 text-center sm:text-left">
+            <span class="inline-block bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide">
+              🌟 小三數學特訓營
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black drop-shadow-sm">準備好成為乘除小博士嗎？</h2>
+            <p class="text-sm sm:text-base font-medium text-sky-50 max-w-xl">
+              每一關都要先學會「解難策略」，再挑戰生活應用題！所有關卡都要先列出正確橫式，再細心計出答案喔！
+            </p>
+          </div>
+          <div class="text-7xl sm:text-8xl animate-float select-none drop-shadow-md">🚀</div>
+        </div>
+        <!-- Decorative circles -->
+        <div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/15"></div>
+        <div class="absolute left-1/3 -top-10 w-24 h-24 rounded-full bg-white/15"></div>
+      </div>
+
+      <!-- Mode Toggle Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-4 border-2 border-amber-200 shadow-sm">
+        <div class="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-700">
+          <span>🎯</span>
+          <span>選擇關卡開始冒險（答錯會 +1 題，答對才過下一題！）</span>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer select-none bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+          <input type="checkbox" id="freePlayToggle" onchange="toggleFreePlay()" class="w-4 h-4 accent-amber-500 rounded">
+          <span class="text-xs sm:text-sm font-bold text-amber-800">🔓 自由切換全部關卡（老師/體驗模式）</span>
+        </label>
+      </div>
+
+      <!-- Level Cards Grid -->
+      <div id="levelCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Quick Rules Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-sky-100 shadow-sm">
+        <h3 class="text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
+          <span>📜</span> 冒險規則小提示
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm font-medium text-slate-600">
+          <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+            <div class="text-2xl mb-1">💡</div>
+            <div class="font-bold text-amber-900 mb-1">1. 先看解難策略</div>
+            <p>每關開始前都有專屬小錦囊，學會秘訣再去闖關更有把握！</p>
+          </div>
+          <div class="bg-sky-50 rounded-2xl p-4 border border-sky-100">
+            <div class="text-2xl mb-1">✍️</div>
+            <div class="font-bold text-sky-900 mb-1">2. 先列式，後計數</div>
+            <p>先判斷用「×」還是「÷」並列出正確橫式，答對才開始計算答案。</p>
+          </div>
+          <div class="bg-rose-50 rounded-2xl p-4 border border-rose-100">
+            <div class="text-2xl mb-1">🔥</div>
+            <div class="font-bold text-rose-900 mb-1">3. 細心答題不加題</div>
+            <p>第一關 10 題、第二至四關 8 題、第五關 12 題；每次答錯目標會 +1 題，必須答對才可進入下一題！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: STRATEGY BRIEFING ==================== -->
+    <section id="view-strategy" class="hidden space-y-6 animate-pop">
+      <div class="bg-white rounded-3xl shadow-xl border-4 border-amber-300 overflow-hidden">
+        <!-- Strategy Header -->
+        <div id="strategyHeader" class="p-6 sm:p-7 bg-gradient-to-r from-amber-400 to-orange-400 text-white flex items-center justify-between gap-4">
+          <div>
+            <span class="inline-block bg-white/25 px-3 py-1 rounded-full text-xs font-black tracking-wider mb-2">
+              💡 闖關前必讀：解難策略小錦囊
+            </span>
+            <h2 id="strategyTitle" class="text-2xl sm:text-3xl font-black">第一關：分辨乘法和除法應用題</h2>
+          </div>
+          <div id="strategyEmoji" class="text-5xl sm:text-6xl select-none">🍎</div>
+        </div>
+
+        <!-- Strategy Dynamic Body -->
+        <div id="strategyBody" class="p-5 sm:p-8 space-y-6">
+          <!-- Injected by JS based on level -->
+        </div>
+
+        <!-- Start Challenge Footer -->
+        <div class="p-5 sm:p-6 bg-amber-50 border-t-2 border-amber-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <button onclick="goHome()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-200 text-slate-600 font-bold transition">
+            ⬅️ 返回選關
+          </button>
+          <button onclick="startLevelGame()"
+            class="btn-3d w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg sm:text-xl shadow-[0_5px_0_#047857] flex items-center justify-center gap-2">
+            <span>我學會了！開始挑戰 🚀</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: GAMEPLAY ==================== -->
+    <section id="view-game" class="hidden space-y-5">
+      <!-- Progress & Status Bar -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-sky-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="gameLevelBadge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-sky-100 text-sky-800">
+              第一關
+            </span>
+            <button onclick="revisitStrategy()" class="text-xs sm:text-sm font-bold text-amber-600 hover:text-amber-700 underline underline-offset-2">
+              💡 重溫解難策略
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-base font-black">
+            <span id="streakBadge" class="hidden px-2.5 py-1 rounded-xl bg-orange-100 text-orange-600 text-xs sm:text-sm border border-orange-300 animate-pop">
+              🔥 連勝 <span id="streakCount" class="font-num">0</span> 題
+            </span>
+            <span class="text-slate-700">
+              已完成 <span id="completedCount" class="text-emerald-600 text-xl font-num">0</span> / 目標 <span id="targetCount" class="text-sky-600 text-xl font-num inline-block transition">10</span> 題
+            </span>
+            <span id="mistakeBadge" class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-600 text-xs sm:text-sm border border-rose-200">
+              答錯：0 次
+            </span>
+          </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+          <div id="progressBarFill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="questionCard" class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-4 border-sky-200 space-y-5 animate-pop">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="questionNumberLabel" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-amber-100 text-amber-900 font-black text-sm">
+            📝 第 1 題
+          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="keywordHintBtn" onclick="toggleKeywordHint()"
+              class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-800 font-bold text-xs sm:text-sm transition flex items-center gap-1">
+              🔍 顯示關鍵字提示
+            </button>
+            <button id="barModelBtn" onclick="toggleBarModel()"
+              class="px-3.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border-2 border-purple-300 text-purple-800 font-bold text-xs sm:text-sm transition flex items-center gap-1">
+              📊 顯示線段圖
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="bg-cream rounded-2xl p-5 sm:p-6 border-2 border-amber-200">
+          <p id="questionText" class="text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed tracking-wide"></p>
+        </div>
+
+        <!-- Optional Visual Bar Model / Dot Group Helper -->
+        <div id="barModelContainer" class="hidden bg-purple-50/70 rounded-2xl p-4 border-2 border-purple-200 animate-pop">
+          <div id="barModelHeader" class="text-xs font-black text-purple-700 mb-2 flex items-center gap-1">
+            <span>📊</span> 線段圖小幫手（看看哪裏是總數，哪裏是一份！）
+          </div>
+          <div id="barModelSvgWrap" class="w-full overflow-x-auto flex justify-center"></div>
+        </div>
+
+        <!-- ========== STEP 1: EQUATION ========== -->
+        <div id="step1Box" class="rounded-2xl p-5 border-2 border-sky-200 bg-sky-50/60 space-y-4 transition-all">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base sm:text-lg font-black text-sky-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-sky-500 text-white inline-flex items-center justify-center text-sm">1</span>
+              步驟一：先列出橫式
+            </h3>
+            <span id="step1StatusBadge" class="hidden px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-black text-xs sm:text-sm">
+              ✅ 列式正確！
+            </span>
+          </div>
+
+          <!-- Equation Input Row -->
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 py-2">
+            <!-- Num 1 -->
+            <input type="number" id="eqNum1" inputmode="numeric" placeholder="數字 1"
+              onfocus="setActiveEqInput('eqNum1')"
+              class="w-24 sm:w-28 h-14 sm:h-16 text-center text-2xl sm:text-3xl font-black font-num rounded-2xl border-[3px] border-sky-400 bg-white text-slate-800 focus:outline-none focus:ring-4 focus:ring-sky-200 shadow-sm" />
+
+            <!-- Operator Buttons -->
+            <div class="flex items-center gap-2">
+              <button type="button" id="opMulBtn" onclick="selectOperator('×')"
+                class="btn-3d w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-amber-300 bg-white text-amber-600 text-3xl font-black shadow-[0_4px_0_#FCD34D] hover:bg-amber-50 flex items-center justify-center transition">
+                ×
+              </button>
+              <button type="button" id="opDivBtn" onclick="selectOperator('÷')"
+                class="btn-3d w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-purple-300 bg-white text-purple-600 text-3xl font-black shadow-[0_4px_0_#D8B4FE] hover:bg-purple-50 flex items-center justify-center transition">
+                ÷
+              </button>
+            </div>
+
+            <!-- Num 2 -->
+            <input type="number" id="eqNum2" inputmode="numeric" placeholder="數字 2"
+              onfocus="setActiveEqInput('eqNum2')"
+              class="w-24 sm:w-28 h-14 sm:h-16 text-center text-2xl sm:text-3xl font-black font-num rounded-2xl border-[3px] border-sky-400 bg-white text-slate-800 focus:outline-none focus:ring-4 focus:ring-sky-200 shadow-sm" />
+          </div>
+
+          <!-- Quick Number Bubbles from the Question -->
+          <div id="quickNumArea" class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <span class="text-xs font-bold text-slate-500">點擊填入題目數字：</span>
+            <div id="quickNumBubbles" class="flex flex-wrap items-center gap-2"></div>
+            <button type="button" onclick="clearEquationInputs()" class="text-xs font-bold text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg">
+              清除重填
+            </button>
+          </div>
+
+          <!-- Step 1 Feedback Box -->
+          <div id="step1Feedback" class="hidden rounded-2xl p-3.5 text-sm sm:text-base font-bold"></div>
+
+          <!-- Check Equation Button -->
+          <div id="step1ActionRow" class="flex justify-center pt-1">
+            <button id="checkEqBtn" onclick="checkEquation()"
+              class="btn-3d w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-lg shadow-[0_4px_0_#0369A1] transition">
+              檢查列式 🔎
+            </button>
+          </div>
+        </div>
+
+        <!-- ========== STEP 2: CALCULATE ANSWER ========== -->
+        <div id="step2Box" class="hidden rounded-2xl p-5 border-2 border-emerald-300 bg-emerald-50/60 space-y-4 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-black text-emerald-900 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center text-sm">2</span>
+              步驟二：計算答案
+            </h3>
+            <button type="button" onclick="toggleHelperDrawer()"
+              class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-800 font-bold text-xs sm:text-sm transition flex items-center gap-1">
+              📝 草稿畫板 / 九九乘法表
+            </button>
+          </div>
+
+          <!-- Confirmed Equation Display -->
+          <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 text-center" id="confirmedEqBox">
+            <div class="text-xs font-bold text-slate-400 mb-1">已確認橫式</div>
+            <div id="confirmedEqDisplay" class="text-2xl sm:text-3xl font-black font-num text-emerald-700 tracking-wider"></div>
+          </div>
+
+          <!-- Dynamic Answer Inputs (Normal / Remainder) -->
+          <div id="answerInputArea" class="flex flex-wrap items-center justify-center gap-3 py-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Collapsible Helper Drawer (Scratchpad + 9x9 Table) -->
+          <div id="helperDrawer" class="hidden bg-white rounded-2xl p-4 border-2 border-amber-200 shadow-inner space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <div class="flex gap-2">
+                <button type="button" id="tabScratchBtn" onclick="switchHelperTab('scratch')"
+                  class="px-3 py-1.5 rounded-xl bg-amber-400 text-white font-bold text-xs sm:text-sm">
+                  ✏️ 簡易草稿畫板
+                </button>
+                <button type="button" id="tabMultBtn" onclick="switchHelperTab('mult')"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs sm:text-sm">
+                  🔢 九九乘法表
+                </button>
+              </div>
+              <button type="button" onclick="toggleHelperDrawer()" class="text-xs font-bold text-slate-400 hover:text-slate-600">
+                收起 ✖
+              </button>
+            </div>
+
+            <!-- Tab 1: Scratchpad Canvas -->
+            <div id="helperScratchPanel" class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-500">畫筆：</span>
+                  <button type="button" onclick="setPenColor('#1E293B')" class="w-6 h-6 rounded-full bg-slate-800 border-2 border-slate-300"></button>
+                  <button type="button" onclick="setPenColor('#2563EB')" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-blue-200"></button>
+                  <button type="button" onclick="setPenColor('#E11D48')" class="w-6 h-6 rounded-full bg-rose-600 border-2 border-rose-200"></button>
+                </div>
+                <button type="button" onclick="clearScratchpad()" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs border border-rose-200 hover:bg-rose-100">
+                  🗑️ 清空畫板
+                </button>
+              </div>
+              <div class="w-full h-52 rounded-xl overflow-hidden border-2 border-slate-200">
+                <canvas id="scratchCanvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- Tab 2: 9x9 Multiplication Table -->
+            <div id="helperMultPanel" class="hidden overflow-x-auto">
+              <p class="text-xs font-bold text-slate-500 mb-2">點擊或移到格子上，查看乘法結果！</p>
+              <div id="multTableGrid" class="min-w-[420px]"></div>
+            </div>
+          </div>
+
+          <!-- Step 2 Feedback Box -->
+          <div id="step2Feedback" class="hidden rounded-2xl p-3.5 text-sm sm:text-base font-bold"></div>
+
+          <!-- Submit Answer / Next Question Buttons -->
+          <div class="flex justify-center pt-1 gap-3">
+            <button id="submitAnsBtn" onclick="checkAnswer()"
+              class="btn-3d w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg shadow-[0_4px_0_#047857] transition">
+              提交答案 ✨
+            </button>
+            <button id="nextQuestionBtn" onclick="nextQuestion()"
+              class="hidden btn-3d w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-xl shadow-[0_5px_0_#C2410C] transition">
+              進入下一題 ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: LEVEL COMPLETE ==================== -->
+    <section id="view-complete" class="hidden animate-pop">
+      <div class="bg-white rounded-3xl shadow-xl border-4 border-amber-300 p-6 sm:p-10 text-center space-y-6">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-black text-sm">
+          🎉 過關榮譽榜
+        </div>
+        <h2 id="completeLevelTitle" class="text-3xl sm:text-4xl font-black text-slate-800">恭喜完成第一關！</h2>
+
+        <!-- Stars -->
+        <div id="completeStars" class="text-5xl sm:text-6xl flex justify-center gap-3 py-2"></div>
+
+        <!-- Earned Title -->
+        <div class="inline-block bg-gradient-to-r from-sky-100 to-emerald-100 border-2 border-sky-200 px-6 py-2.5 rounded-2xl">
+          <span class="text-sm font-bold text-slate-500">獲得稱號：</span>
+          <span id="completeRankTitle" class="text-xl font-black text-sky-800">乘除小博士</span>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto">
+          <div class="bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-100">
+            <div class="text-xs font-bold text-emerald-700">完成題數</div>
+            <div id="statCompleted" class="text-2xl sm:text-3xl font-black font-num text-emerald-600 mt-1">10</div>
+          </div>
+          <div class="bg-rose-50 rounded-2xl p-4 border-2 border-rose-100">
+            <div class="text-xs font-bold text-rose-700">答錯次數</div>
+            <div id="statMistakes" class="text-2xl sm:text-3xl font-black font-num text-rose-600 mt-1">0</div>
+          </div>
+          <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-100">
+            <div class="text-xs font-bold text-sky-700">準確率</div>
+            <div id="statAccuracy" class="text-2xl sm:text-3xl font-black font-num text-sky-600 mt-1">100%</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+          <button onclick="goHome()"
+            class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+            🗺️ 返回地圖
+          </button>
+          <button onclick="replayCurrentLevel()"
+            class="btn-3d px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black shadow-[0_4px_0_#0369A1] transition">
+            🔄 再玩一次
+          </button>
+          <button id="goNextLevelBtn" onclick="goToNextLevel()"
+            class="btn-3d px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-lg shadow-[0_4px_0_#047857] transition">
+            挑戰下一關 🚀
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== TEACHER CUSTOM QUESTION MODAL ==================== -->
+  <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-sky-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+      <div class="p-5 bg-sky-50 border-b-2 border-sky-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-black text-slate-800">⚙️ 老師自訂題目（第 1～4 關）</h3>
+          <p class="text-xs font-bold text-slate-500">新增的題目會即時加入對應關卡（也會出現在第五關綜合挑戰中）</p>
+        </div>
+        <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 font-black">✖</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Add New Question Form -->
+        <form id="customQForm" onsubmit="saveCustomQuestion(event)" class="bg-amber-50/70 rounded-2xl p-4 border-2 border-amber-200 space-y-3">
+          <h4 class="font-black text-amber-900 text-sm">➕ 新增自訂應用題</h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">選擇加入關卡</label>
+              <select id="cqLevel" onchange="onCustomLevelChange()" class="w-full rounded-xl border-2 border-amber-200 p-2 text-sm font-bold bg-white">
+                <option value="1">第一關：分辨乘法和除法應用題</option>
+                <option value="2">第二關：餘數處理 1（最多 ＋ 還欠多少）</option>
+                <option value="3">第三關：餘數處理 2（最少 ＋ 最少要添加）</option>
+                <option value="4">第四關：餘數處理 3（平均分 ＋ 餘數放入其中一份）</option>
+              </select>
+            </div>
+            <div id="cqRemTypeWrap" class="hidden">
+              <label class="block text-xs font-bold text-slate-600 mb-1">題型說明</label>
+              <div id="cqRemTypeHint" class="w-full rounded-xl border-2 border-amber-100 bg-white/80 p-2 text-xs font-bold text-amber-800">
+                自動配對 (a) 與 (b) 兩步餘數作答
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">題目文字</label>
+            <textarea id="cqText" required rows="2" placeholder="例如：每盒月餅有 4 個，媽媽買了 12 盒，共有月餅多少個？"
+              class="w-full rounded-xl border-2 border-amber-200 p-2.5 text-sm font-medium focus:outline-none focus:border-amber-400"></textarea>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">數字 1（被除數/乘數）</label>
+              <input type="number" id="cqNum1" required min="1" placeholder="4"
+                class="w-full rounded-xl border-2 border-amber-200 p-2 text-sm font-bold text-center">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">運算符號</label>
+              <select id="cqOp" class="w-full rounded-xl border-2 border-amber-200 p-2 text-sm font-bold text-center bg-white">
+                <option value="×">乘法 (×)</option>
+                <option value="÷">除法 (÷)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">數字 2（除數/乘數）</label>
+              <input type="number" id="cqNum2" required min="1" placeholder="12"
+                class="w-full rounded-xl border-2 border-amber-200 p-2 text-sm font-bold text-center">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">答案單位（(a)單位）</label>
+              <input type="text" id="cqUnit" required placeholder="個"
+                class="w-full rounded-xl border-2 border-amber-200 p-2 text-sm font-bold text-center">
+            </div>
+          </div>
+          <div id="cqFinalPromptWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">(b) 題單位（例如：個／本／枝）</label>
+              <input type="text" id="cqRemUnit" placeholder="例如：個"
+                class="w-full rounded-xl border-2 border-amber-200 p-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">(a) 題答句前綴（選填）</label>
+              <input type="text" id="cqFinalPrefix" placeholder="例如：最多可包／最少需要"
+                class="w-full rounded-xl border-2 border-amber-200 p-2 text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">關鍵字提示（用逗號分隔，選填）</label>
+            <input type="text" id="cqKeywords" placeholder="例如：每盒, 共有"
+              class="w-full rounded-xl border-2 border-amber-200 p-2 text-sm">
+          </div>
+          <div id="cqError" class="hidden text-xs font-bold text-rose-600"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow transition">
+            儲存並加入該關題庫 ✅
+          </button>
+        </form>
+
+        <!-- Custom Questions List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-slate-700 text-sm">📋 已自訂的題目 (<span id="customQCount">0</span>)</h4>
+          </div>
+          <div id="customQList" class="space-y-2 text-sm"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center py-4 text-xs font-bold text-slate-400">
+    乘除應用題大冒險｜專為香港小學三年級學生設計
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API SOUND SYNTHESIZER (No external audio URLs)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'correct') {
+          // Cheerful two-note chime
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.18, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.3);
+          });
+        } else if (type === 'wrong') {
+          // Gentle low boing
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'win') {
+          // Victory fanfare
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + i * 0.11;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.2, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.46);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors silently
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? '音效開' : '靜音';
+      if (soundEnabled) playSound('click');
+    }
+
+    /* =========================================================================
+       2. CONFETTI CELEBRATION ENGINE
+       ========================================================================= */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 70) {
+      const colors = ['#38BDF8', '#FACC15', '#34D399', '#FB7185', '#A78BFA', '#FB923C'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.9) * 14 - 2,
+          size: 7 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1.0
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // gravity
+        p.rot += p.vrot;
+        p.life -= 0.014;
+        confettiCtx.save();
+        confettiCtx.globalAlpha = Math.max(0, p.life);
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        confettiCtx.restore();
+      });
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /* =========================================================================
+       3. LEVEL METADATA & STRATEGY CONTENT
+       ========================================================================= */
+    const LEVELS = [
+      {
+        id: 1,
+        badge: '第一關',
+        title: '分辨乘法和除法應用題',
+        subtitle: '共 10 題｜五大題型隨機考驗：幾倍乘除、一半對比、每份×份數、平均分與包含除',
+        emoji: '🍎',
+        colorFrom: 'from-sky-400',
+        colorTo: 'to-blue-500',
+        border: 'border-sky-300',
+        bgSoft: 'bg-sky-50',
+        defaultTarget: 10
+      },
+      {
+        id: 2,
+        badge: '第二關',
+        title: '除法應用題之餘數的處理 1',
+        subtitle: '共 8 題｜兩／三位數除以一位數：(a) 問「最多」＋ (b) 問「還欠多少才可多包一袋」',
+        emoji: '🏮',
+        colorFrom: 'from-amber-400',
+        colorTo: 'to-orange-500',
+        border: 'border-amber-300',
+        bgSoft: 'bg-amber-50',
+        defaultTarget: 8
+      },
+      {
+        id: 3,
+        badge: '第三關',
+        title: '除法應用題之餘數的處理 2',
+        subtitle: '共 8 題｜兩／三位數除以一位數：(a) 問「最少」＋ (b) 問「每個放滿最少要添加多少」',
+        emoji: '📦',
+        colorFrom: 'from-emerald-400',
+        colorTo: 'to-teal-500',
+        border: 'border-emerald-300',
+        bgSoft: 'bg-emerald-50',
+        defaultTarget: 8
+      },
+      {
+        id: 4,
+        badge: '第四關',
+        title: '除法應用題之餘數的處理 3',
+        subtitle: '共 8 題｜兩／三位數除以一位數：(a) 平均分每份及餘下 ＋ (b) 餘下全放其中一份共多少',
+        emoji: '💐',
+        colorFrom: 'from-pink-400',
+        colorTo: 'to-rose-500',
+        border: 'border-pink-300',
+        bgSoft: 'bg-pink-50',
+        defaultTarget: 8
+      },
+      {
+        id: 5,
+        badge: '第五關',
+        title: '終極綜合大挑戰（12 題）',
+        subtitle: '共 12 題｜平均隨機混合第一至第四關全部題型，先列式再計數！',
+        emoji: '🏆',
+        colorFrom: 'from-purple-500',
+        colorTo: 'to-indigo-500',
+        border: 'border-purple-300',
+        bgSoft: 'bg-purple-50',
+        defaultTarget: 12
+      }
+    ];
+
+    function getStrategyHTML(levelId) {
+      if (levelId === 1) {
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 space-y-2">
+              <div class="flex items-center gap-2 text-amber-900 font-black text-lg">
+                <span>✖️</span> 甚麼時候用「乘法」？
+              </div>
+              <ul class="text-sm font-bold text-slate-700 space-y-1.5 list-disc list-inside">
+                <li>知道「每份有多少」和「有幾份」，求<strong class="text-amber-700">總共</strong>有多少。</li>
+                <li>求較多的一方（例如：某數的 <strong class="text-amber-700">3 倍、4 倍</strong>）。</li>
+                <li>「一半」陷阱題：已知較少的一方是另一方的<strong class="text-amber-700">一半</strong>，求較多的一方要 <strong class="text-amber-700">× 2</strong>！</li>
+              </ul>
+            </div>
+            <div class="rounded-2xl bg-purple-50 border-2 border-purple-300 p-4 space-y-2">
+              <div class="flex items-center gap-2 text-purple-900 font-black text-lg">
+                <span>➗</span> 甚麼時候用「除法」？
+              </div>
+              <ul class="text-sm font-bold text-slate-700 space-y-1.5 list-disc list-inside">
+                <li>知道<strong class="text-purple-700">總數</strong>，要<strong class="text-purple-700">平均分</strong>成幾份，求每份有多少。</li>
+                <li>知道<strong class="text-purple-700">總數</strong>和每份數量，求可以分成多少份／袋／盒。</li>
+                <li>已知較多的一方是另一方的幾倍（或求較多者的<strong class="text-purple-700">一半</strong>），求較少的一方要用 <strong class="text-purple-700">÷</strong>！</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-200 text-sm font-bold text-sky-900">
+            💡 <strong>小貼士</strong>：作答時可以按「📊 顯示線段圖」和「🔍 顯示關鍵字提示」，看清楚題目是求較多（×）還是求較少／分份（÷）！
+          </div>
+        `;
+      }
+
+      if (levelId === 2) {
+        return `
+          <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-5 space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl">🏮</span>
+              <div>
+                <h3 class="text-xl font-black text-amber-900">核心策略：(a) 捨去餘數「最多」＋ (b) 問「還欠多少」</h3>
+                <p class="text-sm font-bold text-amber-800">先列出正確除法橫式，再填好「＝ ＿＿ …… ＿＿」，最後回答 (a)、(b) 兩小題！</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-200 space-y-3">
+              <div class="text-sm sm:text-base font-black text-slate-800">
+                📖 課本示範：店主有 <span class="text-sky-600">200 枝</span>玫瑰，每 <span class="text-amber-600">6 枝</span>包裝成一束：
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-sm font-bold">
+                <span class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-800">橫式：200 ÷ 6 = 33 …… 2</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-bold">
+                <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200 space-y-1">
+                  <div class="text-emerald-900 font-black">(a) 最多可包裝成多少束？</div>
+                  <p class="text-slate-600">剩下的 2 枝不夠包多一束 → 直接取前面得數</p>
+                  <div class="text-emerald-700 font-black">答案：33 束</div>
+                </div>
+                <div class="bg-rose-50 rounded-xl p-3 border border-rose-200 space-y-1">
+                  <div class="text-rose-900 font-black">(b) 還欠玫瑰多少枝才可多包一束？</div>
+                  <p class="text-slate-600">已有剩下的 2 枝，要湊滿 6 枝 → <strong>6 − 2</strong></p>
+                  <div class="text-rose-700 font-black">答案：6 − 2 = 4 枝</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (levelId === 3) {
+        return `
+          <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-5 space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl">📦</span>
+              <div>
+                <h3 class="text-xl font-black text-emerald-900">核心策略：(a) 進一法「最少」＋ (b) 每個放滿「最少要添加」</h3>
+                <p class="text-sm font-bold text-emerald-800">先列出正確除法橫式，算好「＝ ＿＿ …… ＿＿」，再完成 (a)、(b) 兩小題！</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-emerald-200 space-y-3">
+              <div class="text-sm sm:text-base font-black text-slate-800">
+                📖 課本示範：有 <span class="text-sky-600">50 本</span>故事書，每個盒子可放 <span class="text-emerald-600">3 本</span>書：
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-sm font-bold">
+                <span class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-800">橫式：50 ÷ 3 = 16 …… 2</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-bold">
+                <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200 space-y-1">
+                  <div class="text-emerald-900 font-black">(a) 最少需要盒子多少個才可放好所有書？</div>
+                  <p class="text-slate-600">剩下的 2 本書也要多用 1 個盒 → <strong>16 + 1</strong></p>
+                  <div class="text-emerald-700 font-black">答案：16 + 1 = 17 個</div>
+                </div>
+                <div class="bg-amber-50 rounded-xl p-3 border border-amber-200 space-y-1">
+                  <div class="text-amber-900 font-black">(b) 如果每個盒都放 3 本書，最少要添加多少本？</div>
+                  <p class="text-slate-600">最後一個盒已有 2 本，要放滿 3 本 → <strong>3 − 2</strong></p>
+                  <div class="text-amber-700 font-black">答案：3 − 2 = 1 本</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (levelId === 4) {
+        return `
+          <div class="rounded-2xl bg-pink-50 border-2 border-pink-300 p-5 space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl">💐</span>
+              <div>
+                <h3 class="text-xl font-black text-pink-900">核心策略：(a) 平均分求每份與剩下 ＋ (b) 剩下全放其中一份</h3>
+                <p class="text-sm font-bold text-pink-800">先列出正確除法橫式，算好「＝ ＿＿ …… ＿＿」，再把剩下的全部放入其中一個容器！</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-pink-200 space-y-3">
+              <div class="text-sm sm:text-base font-black text-slate-800">
+                📖 課本示範：店員把 <span class="text-sky-600">91 枝</span>百合平均放在 <span class="text-pink-600">8 個</span>桶內：
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-sm font-bold">
+                <span class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-800">橫式：91 ÷ 8 = 11 …… 3</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-bold">
+                <div class="bg-sky-50 rounded-xl p-3 border border-sky-200 space-y-1">
+                  <div class="text-sky-900 font-black">(a) 每個桶內有百合多少枝？還餘多少枝？</div>
+                  <p class="text-slate-600">前面數字是每個桶原本的數量，後面是剩下的數量</p>
+                  <div class="text-sky-700 font-black">答案：每個桶有 11 枝，還餘 3 枝</div>
+                </div>
+                <div class="bg-rose-50 rounded-xl p-3 border border-rose-200 space-y-1">
+                  <div class="text-rose-900 font-black">(b) 把餘下的百合全部放在其中一個桶內，這桶有多少枝？</div>
+                  <p class="text-slate-600">原本的 11 枝 ＋ 剩下的 3 枝 → <strong>11 + 3</strong></p>
+                  <div class="text-rose-700 font-black">答案：11 + 3 = 14 枝</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Level 5: 終極綜合挑戰總整理表
+      return `
+        <div class="space-y-4">
+          <div class="rounded-2xl bg-purple-50 border-2 border-purple-300 p-4 flex items-center gap-3">
+            <span class="text-3xl">🏆</span>
+            <div>
+              <h3 class="text-lg sm:text-xl font-black text-purple-900">第五關：終極綜合大挑戰（共 12 題）</h3>
+              <p class="text-xs sm:text-sm font-bold text-purple-700">本關會平均隨機抽出第 1～4 關的題目（每類 3 題）！每題都要先驗證橫式，再細心計算答案！</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border-2 border-purple-200 shadow-sm">
+            <table class="w-full text-left border-collapse bg-white text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-purple-100 text-purple-900 font-black">
+                  <th class="p-3 border-b border-purple-200">關卡類型</th>
+                  <th class="p-3 border-b border-purple-200">題目特徵</th>
+                  <th class="p-3 border-b border-purple-200">解題公式秘訣</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-bold text-slate-700">
+                <tr class="hover:bg-sky-50/60">
+                  <td class="p-3 text-sky-700 whitespace-nowrap">第一關：乘除分辨</td>
+                  <td class="p-3">幾倍、一半、每份×份數、平均分</td>
+                  <td class="p-3 text-sky-800">先判斷「×」或「÷」列式，再計算</td>
+                </tr>
+                <tr class="hover:bg-amber-50/60">
+                  <td class="p-3 text-amber-700 whitespace-nowrap">第二關：餘數處理 1</td>
+                  <td class="p-3">(a) 最多可包多少 ＋ (b) 還欠多少多包一袋</td>
+                  <td class="p-3 text-amber-800">(a) 取前面得數 ｜ (b) 除數 − 剩下</td>
+                </tr>
+                <tr class="hover:bg-emerald-50/60">
+                  <td class="p-3 text-emerald-700 whitespace-nowrap">第三關：餘數處理 2</td>
+                  <td class="p-3">(a) 最少需要多少 ＋ (b) 每個放滿要添加多少</td>
+                  <td class="p-3 text-emerald-800">(a) 前面得數 + 1 ｜ (b) 除數 − 剩下</td>
+                </tr>
+                <tr class="hover:bg-rose-50/60">
+                  <td class="p-3 text-rose-700 whitespace-nowrap">第四關：餘數處理 3</td>
+                  <td class="p-3">(a) 每份多少、餘多少 ＋ (b) 餘下全放其中一份</td>
+                  <td class="p-3 text-rose-800">(a) 填寫橫式結果 ｜ (b) 每份 + 剩下</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       4. CURATED QUESTION BANKS (4 LEVELS) + DYNAMIC GENERATORS
+       ========================================================================= */
+    // Level 1: Balanced across 5 types (times_mul, times_div, half_mul/half_div, mul, div_size/div_count)
+    const LEVEL1_BASE_QUESTIONS = [
+      // Type 1: 「幾倍」乘法題
+      {
+        text: '紅氣球有 14 個，藍氣球的數量是紅氣球的 4 倍，藍氣球有多少個？',
+        num1: 14, op: '×', num2: 4, ans: 56, ansType: 'normal', unit: '個',
+        keywords: ['14 個', '是紅氣球的 4 倍', '藍氣球'],
+        barType: 'times_mul', barMeta: { base: '紅氣球', target: '藍氣球', known: '14 個', mult: 4, ask: '多少個？' }
+      },
+      {
+        text: '小明有零用錢 18 元，哥哥的錢是小明的 3 倍，哥哥有多少元？',
+        num1: 18, op: '×', num2: 3, ans: 54, ansType: 'normal', unit: '元',
+        keywords: ['18 元', '是小明的 3 倍', '哥哥'],
+        barType: 'times_mul', barMeta: { base: '小明', target: '哥哥', known: '18 元', mult: 3, ask: '多少元？' }
+      },
+      {
+        text: '花園裏有白玫瑰 15 朵，紅玫瑰的數量是白玫瑰的 5 倍，紅玫瑰有多少朵？',
+        num1: 15, op: '×', num2: 5, ans: 75, ansType: 'normal', unit: '朵',
+        keywords: ['15 朵', '是白玫瑰的 5 倍', '紅玫瑰'],
+        barType: 'times_mul', barMeta: { base: '白玫瑰', target: '紅玫瑰', known: '15 朵', mult: 5, ask: '多少朵？' }
+      },
+      // Type 2: 「幾倍」除法題
+      {
+        text: '大盒曲奇有 48 塊，是小盒的 6 倍，小盒曲奇有多少塊？',
+        num1: 48, op: '÷', num2: 6, ans: 8, ansType: 'normal', unit: '塊',
+        keywords: ['48 塊', '是小盒的 6 倍', '小盒'],
+        barType: 'times_div', barMeta: { big: '大盒', small: '小盒', known: '48 塊', mult: 6, ask: '多少塊？' }
+      },
+      {
+        text: '爸爸今年 36 歲，是妹妹年齡的 4 倍，妹妹今年幾歲？',
+        num1: 36, op: '÷', num2: 4, ans: 9, ansType: 'normal', unit: '歲',
+        keywords: ['36 歲', '是妹妹年齡的 4 倍', '妹妹'],
+        barType: 'times_div', barMeta: { big: '爸爸', small: '妹妹', known: '36 歲', mult: 4, ask: '幾歲？' }
+      },
+      {
+        text: '圖書館有故事書 72 本，是科普書的 8 倍，科普書有多少本？',
+        num1: 72, op: '÷', num2: 8, ans: 9, ansType: 'normal', unit: '本',
+        keywords: ['72 本', '是科普書的 8 倍', '科普書'],
+        barType: 'times_div', barMeta: { big: '故事書', small: '科普書', known: '72 本', mult: 8, ask: '多少本？' }
+      },
+      // Type 3: 「一半」對比題（課本題型）
+      {
+        text: '果園裏有蘋果樹 216 棵，蘋果樹的數量是橙樹的一半。果園裏有橙樹多少棵？',
+        num1: 216, op: '×', num2: 2, ans: 432, ansType: 'normal', unit: '棵',
+        keywords: ['216 棵', '蘋果樹的數量是橙樹的一半', '橙樹'],
+        barType: 'half_mul', barMeta: { small: '蘋果樹', big: '橙樹', known: '216 棵', ask: '多少棵？' }
+      },
+      {
+        text: '果園裏有蘋果樹 216 棵，梨樹的數量是蘋果樹的一半。果園裏有梨樹多少棵？',
+        num1: 216, op: '÷', num2: 2, ans: 108, ansType: 'normal', unit: '棵',
+        keywords: ['216 棵', '梨樹的數量是蘋果樹的一半', '梨樹'],
+        barType: 'half_div', barMeta: { big: '蘋果樹', small: '梨樹', known: '216 棵', ask: '多少棵？' }
+      },
+      // Type 4: 每份 × 份數（課本題型）
+      {
+        text: '每袋蘋果有 4 個。現有蘋果 160 袋，即共有蘋果多少個？',
+        num1: 4, op: '×', num2: 160, ans: 640, ansType: 'normal', unit: '個',
+        keywords: ['每袋蘋果有 4 個', '160 袋', '共有'],
+        barType: 'mul', barMeta: { item: '蘋果', per: '每袋 4 個', count: '160 袋', ask: '多少個？' }
+      },
+      {
+        text: '每盒月餅有 6 個，陳太買了 15 盒，她共買了月餅多少個？',
+        num1: 6, op: '×', num2: 15, ans: 90, ansType: 'normal', unit: '個',
+        keywords: ['每盒月餅有 6 個', '15 盒', '共買了'],
+        barType: 'mul', barMeta: { item: '月餅', per: '每盒 6 個', count: '15 盒', ask: '多少個？' }
+      },
+      // Type 5: 平均分 / 包含除（課本題型）
+      {
+        text: '每袋蘋果有 4 個。現有蘋果 160 個，即有蘋果多少袋？',
+        num1: 160, op: '÷', num2: 4, ans: 40, ansType: 'normal', unit: '袋',
+        keywords: ['每袋蘋果有 4 個', '160 個', '多少袋'],
+        barType: 'div_count', barMeta: { item: '蘋果', total: '160 個', per: '每袋 4 個', ask: '多少袋？' }
+      },
+      {
+        text: '老師把 84 枝鉛筆平均分給 7 位同學，每位同學分得鉛筆多少枝？',
+        num1: 84, op: '÷', num2: 7, ans: 12, ansType: 'normal', unit: '枝',
+        keywords: ['84 枝', '平均分給 7 位', '每位'],
+        barType: 'div_size', barMeta: { item: '鉛筆', total: '84 枝', count: '平均分給 7 位', ask: '每位多少枝？' }
+      }
+    ];
+
+    // Level 2: 除法應用題之餘數的處理 1（兩位數/三位數 ÷ 一位數：(a) 最多 ＋ (b) 還欠多少才可多包一袋）
+    const LEVEL2_BASE_QUESTIONS = [
+      {
+        text: '店主打算把 200 枝玫瑰每 6 枝包裝成一束出售。\n(a) 這些玫瑰最多可包裝成多少束？\n(b) 還欠玫瑰多少枝才可多包裝一束？',
+        num1: 200, op: '÷', num2: 6, ansType: 'rem_drop_need',
+        unit: '束', remUnit: '枝',
+        partAPrefix: '最多可包裝成', partBPrefix: '還欠玫瑰', partBSuffix: '才可多包裝一束',
+        keywords: ['200 枝', '每 6 枝', '最多可包裝成', '還欠']
+      },
+      {
+        text: '餅乾店有 58 塊曲奇，每 5 塊裝成一袋。\n(a) 最多可包裝成多少袋？\n(b) 還欠曲奇多少塊才可多包一袋？',
+        num1: 58, op: '÷', num2: 5, ansType: 'rem_drop_need',
+        unit: '袋', remUnit: '塊',
+        partAPrefix: '最多可包裝成', partBPrefix: '還欠曲奇', partBSuffix: '才可多包一袋',
+        keywords: ['58 塊', '每 5 塊裝成一袋', '最多可包裝成', '還欠']
+      },
+      {
+        text: '做一個大燈籠要 6 張彩紙，現有 74 張彩紙。\n(a) 最多可做多少個燈籠？\n(b) 還欠彩紙多少張才可多做一個燈籠？',
+        num1: 74, op: '÷', num2: 6, ansType: 'rem_drop_need',
+        unit: '個', remUnit: '張',
+        partAPrefix: '最多可做', partBPrefix: '還欠彩紙', partBSuffix: '才可多做一個',
+        keywords: ['要 6 張', '74 張', '最多可做', '還欠']
+      },
+      {
+        text: '麵包店做了 145 個蛋撻，每 6 個裝成一盒。\n(a) 最多可裝滿多少盒？\n(b) 還欠蛋撻多少個才可多裝滿一盒？',
+        num1: 145, op: '÷', num2: 6, ansType: 'rem_drop_need',
+        unit: '盒', remUnit: '個',
+        partAPrefix: '最多可裝滿', partBPrefix: '還欠蛋撻', partBSuffix: '才可多裝滿一盒',
+        keywords: ['145 個', '每 6 個裝成一盒', '最多可裝滿', '還欠']
+      },
+      {
+        text: '水果店有 135 個橙，每 4 個包成一袋。\n(a) 最多可包成多少袋？\n(b) 還欠橙多少個才可多包一袋？',
+        num1: 135, op: '÷', num2: 4, ansType: 'rem_drop_need',
+        unit: '袋', remUnit: '個',
+        partAPrefix: '最多可包成', partBPrefix: '還欠橙', partBSuffix: '才可多包一袋',
+        keywords: ['135 個', '每 4 個包成一袋', '最多可包成', '還欠']
+      },
+      {
+        text: '每支原子筆售 8 元，志明有 50 元。\n(a) 他最多可買原子筆多少支？\n(b) 他還欠多少元才可多買一支原子筆？',
+        num1: 50, op: '÷', num2: 8, ansType: 'rem_drop_need',
+        unit: '支', remUnit: '元',
+        partAPrefix: '最多可買', partBPrefix: '還欠', partBSuffix: '才可多買一支',
+        keywords: ['售 8 元', '50 元', '最多可買', '還欠']
+      },
+      {
+        text: '一條絲帶長 165 厘米，每 7 厘米剪成一段。\n(a) 最多可剪成多少段？\n(b) 還欠絲帶多少厘米才可多剪一段？',
+        num1: 165, op: '÷', num2: 7, ansType: 'rem_drop_need',
+        unit: '段', remUnit: '厘米',
+        partAPrefix: '最多可剪成', partBPrefix: '還欠絲帶', partBSuffix: '才可多剪一段',
+        keywords: ['165 厘米', '每 7 厘米', '最多可剪成', '還欠']
+      },
+      {
+        text: '糖果店把 67 粒糖果每 8 粒包裝成一袋。\n(a) 最多可包裝成多少袋？\n(b) 還欠糖果多少粒才可多包一袋？',
+        num1: 67, op: '÷', num2: 8, ansType: 'rem_drop_need',
+        unit: '袋', remUnit: '粒',
+        partAPrefix: '最多可包裝成', partBPrefix: '還欠糖果', partBSuffix: '才可多包一袋',
+        keywords: ['67 粒', '每 8 粒', '最多可包裝成', '還欠']
+      },
+      {
+        text: '每本故事書售 9 元，圖書角有 220 元。\n(a) 最多可買故事書多少本？\n(b) 還欠多少元才可多買一本故事書？',
+        num1: 220, op: '÷', num2: 9, ansType: 'rem_drop_need',
+        unit: '本', remUnit: '元',
+        partAPrefix: '最多可買', partBPrefix: '還欠', partBSuffix: '才可多買一本',
+        keywords: ['售 9 元', '220 元', '最多可買', '還欠']
+      },
+      {
+        text: '有 80 顆波子，每 6 顆裝成一袋。\n(a) 最多可裝成多少袋？\n(b) 還欠波子多少顆才可多裝一袋？',
+        num1: 80, op: '÷', num2: 6, ansType: 'rem_drop_need',
+        unit: '袋', remUnit: '顆',
+        partAPrefix: '最多可裝成', partBPrefix: '還欠波子', partBSuffix: '才可多裝一袋',
+        keywords: ['80 顆', '每 6 顆', '最多可裝成', '還欠']
+      }
+    ];
+
+    // Level 3: 除法應用題之餘數的處理 2（兩位數/三位數 ÷ 一位數：(a) 最少需要 ＋ (b) 每個盒放滿最少要添加）
+    const LEVEL3_BASE_QUESTIONS = [
+      {
+        text: '圖書館有 50 本書，每個盒子可放書 3 本。\n(a) 最少需要盒子多少個才可把所有書放好？\n(b) 如果每個盒子都要放書 3 本，最少要添加書多少本？',
+        num1: 50, op: '÷', num2: 3, ansType: 'rem_ceil_need',
+        unit: '個', remUnit: '本',
+        partAPrefix: '最少需要盒子', partBPrefix: '每個盒都放 3 本，最少要添加', partBSuffix: '',
+        keywords: ['50 本書', '可放書 3 本', '最少需要', '最少要添加']
+      },
+      {
+        text: '店員做了 134 個襟花，每個盒子可放襟花 5 個。\n(a) 最少需要盒子多少個才可把所有襟花放好？\n(b) 如果每個盒子都要放襟花 5 個，最少要添加襟花多少個？',
+        num1: 134, op: '÷', num2: 5, ansType: 'rem_ceil_need',
+        unit: '個', remUnit: '個',
+        partAPrefix: '最少需要盒子', partBPrefix: '每個盒都放 5 個，最少要添加', partBSuffix: '',
+        keywords: ['134 個襟花', '可放襟花 5 個', '最少需要', '最少要添加']
+      },
+      {
+        text: '把 46 個月餅放進盒子裏，每個盒子最多可裝 6 個月餅。\n(a) 最少需要盒子多少個才可把所有月餅裝好？\n(b) 如果每個盒子都要裝 6 個月餅，最少要添加月餅多少個？',
+        num1: 46, op: '÷', num2: 6, ansType: 'rem_ceil_need',
+        unit: '個', remUnit: '個',
+        partAPrefix: '最少需要盒子', partBPrefix: '每個盒都裝 6 個，最少要添加', partBSuffix: '',
+        keywords: ['46 個', '最多可裝 6 個', '最少需要', '最少要添加']
+      },
+      {
+        text: '老師把 173 本練習簿放進紙箱，每個紙箱可放 6 本。\n(a) 最少需要紙箱多少個才可把所有練習簿放好？\n(b) 如果每個紙箱都要放 6 本，最少要添加練習簿多少本？',
+        num1: 173, op: '÷', num2: 6, ansType: 'rem_ceil_need',
+        unit: '個', remUnit: '本',
+        partAPrefix: '最少需要紙箱', partBPrefix: '每個箱都放 6 本，最少要添加', partBSuffix: '',
+        keywords: ['173 本', '可放 6 本', '最少需要', '最少要添加']
+      },
+      {
+        text: '每輛小巴可載 8 人，35 位同學去旅行。\n(a) 最少需要小巴多少輛？\n(b) 如果每輛小巴都要坐滿 8 人，最少要再加多少位同學？',
+        num1: 35, op: '÷', num2: 8, ansType: 'rem_ceil_need',
+        unit: '輛', remUnit: '位',
+        partAPrefix: '最少需要小巴', partBPrefix: '每輛車都坐滿 8 人，最少要再加', partBSuffix: '',
+        keywords: ['可載 8 人', '35 位', '最少需要', '最少要再加']
+      },
+      {
+        text: '果農採了 215 個芒果，每個紙箱可裝 9 個。\n(a) 最少需要多少個紙箱才能全部裝好？\n(b) 如果每個紙箱都要裝 9 個芒果，最少要添加芒果多少個？',
+        num1: 215, op: '÷', num2: 9, ansType: 'rem_ceil_need',
+        unit: '個', remUnit: '個',
+        partAPrefix: '最少需要紙箱', partBPrefix: '每個紙箱都裝 9 個，最少要添加', partBSuffix: '',
+        keywords: ['215 個', '可裝 9 個', '最少需要', '最少要添加']
+      },
+      {
+        text: '媽媽有 58 本圖書要放進書盒，每個書盒可放 7 本書。\n(a) 最少需要多少個書盒？\n(b) 如果每個書盒都要放 7 本書，最少要添加圖書多少本？',
+        num1: 58, op: '÷', num2: 7, ansType: 'rem_ceil_need',
+        unit: '個', remUnit: '本',
+        partAPrefix: '最少需要書盒', partBPrefix: '每個書盒都放 7 本，最少要添加', partBSuffix: '',
+        keywords: ['58 本', '可放 7 本', '最少需要', '最少要添加']
+      },
+      {
+        text: '有 150 個蘋果批，每個膠盒可放 4 個。\n(a) 最少需要多少個膠盒才能放好所有蘋果批？\n(b) 如果每個膠盒都要放 4 個，最少要添加蘋果批多少個？',
+        num1: 150, op: '÷', num2: 4, ansType: 'rem_ceil_need',
+        unit: '個', remUnit: '個',
+        partAPrefix: '最少需要膠盒', partBPrefix: '每個膠盒都放 4 個，最少要添加', partBSuffix: '',
+        keywords: ['150 個', '可放 4 個', '最少需要', '最少要添加']
+      },
+      {
+        text: '餐廳來了 67 位客人，每張圓枱可坐 8 人。\n(a) 最少需要安排多少張圓枱？\n(b) 如果每張圓枱都要坐滿 8 人，最少要再來多少位客人？',
+        num1: 67, op: '÷', num2: 8, ansType: 'rem_ceil_need',
+        unit: '張', remUnit: '位',
+        partAPrefix: '最少需要圓枱', partBPrefix: '每張圓枱都坐滿 8 人，最少要再來', partBSuffix: '',
+        keywords: ['67 位', '可坐 8 人', '最少需要', '最少要再來']
+      },
+      {
+        text: '學校有 125 位學生參觀博物館，每輛旅遊車可坐 7 人。\n(a) 最少需要旅遊車多少輛？\n(b) 如果每輛車都要坐滿 7 人，最少要再加多少位學生？',
+        num1: 125, op: '÷', num2: 7, ansType: 'rem_ceil_need',
+        unit: '輛', remUnit: '位',
+        partAPrefix: '最少需要旅遊車', partBPrefix: '每輛車都坐滿 7 人，最少要再加', partBSuffix: '',
+        keywords: ['125 位', '可坐 7 人', '最少需要', '最少要再加']
+      }
+    ];
+
+    // Level 4: 除法應用題之餘數的處理 3（兩位數/三位數 ÷ 一位數：(a) 平均分每份多少、餘多少 ＋ (b) 餘下全放其中一份）
+    const LEVEL4_BASE_QUESTIONS = [
+      {
+        text: '店員把 91 枝百合平均放在 8 個桶內。\n(a) 每個桶內有百合多少枝？還餘百合多少枝？\n(b) 店員把餘下的百合全部放在其中一個桶內，這個桶內有百合多少枝？',
+        num1: 91, op: '÷', num2: 8, ansType: 'rem_put_in_one',
+        unit: '枝', partAPrefix: '每個桶內有百合', partRemPrefix: '還餘百合', partBPrefix: '這個桶內共有百合',
+        keywords: ['91 枝', '平均放在 8 個桶內', '還餘', '全部放在其中一個桶內']
+      },
+      {
+        text: '花農把 155 枝玫瑰平均插在 6 個花瓶內。\n(a) 每個花瓶內有玫瑰多少枝？還餘玫瑰多少枝？\n(b) 花農把餘下的玫瑰全部插在其中一個花瓶內，這個花瓶內有玫瑰多少枝？',
+        num1: 155, op: '÷', num2: 6, ansType: 'rem_put_in_one',
+        unit: '枝', partAPrefix: '每個花瓶內有玫瑰', partRemPrefix: '還餘玫瑰', partBPrefix: '這個花瓶內共有玫瑰',
+        keywords: ['155 枝', '平均插在 6 個花瓶', '還餘', '其中一個花瓶內']
+      },
+      {
+        text: '媽媽把 53 粒糖果平均放在 5 個玻璃樽內。\n(a) 每個玻璃樽內有糖果多少粒？還餘糖果多少粒？\n(b) 媽媽把餘下的糖果全部放在其中一個玻璃樽內，這個玻璃樽內有糖果多少粒？',
+        num1: 53, op: '÷', num2: 5, ansType: 'rem_put_in_one',
+        unit: '粒', partAPrefix: '每個玻璃樽內有糖果', partRemPrefix: '還餘糖果', partBPrefix: '這個玻璃樽內共有糖果',
+        keywords: ['53 粒', '平均放在 5 個玻璃樽', '還餘', '其中一個玻璃樽內']
+      },
+      {
+        text: '老師把 165 本練習簿平均放在 7 個書架內。\n(a) 每個書架內有練習簿多少本？還餘練習簿多少本？\n(b) 老師把餘下的練習簿全部放在其中一個書架內，這個書架內有練習簿多少本？',
+        num1: 165, op: '÷', num2: 7, ansType: 'rem_put_in_one',
+        unit: '本', partAPrefix: '每個書架內有練習簿', partRemPrefix: '還餘練習簿', partBPrefix: '這個書架內共有練習簿',
+        keywords: ['165 本', '平均放在 7 個書架', '還餘', '其中一個書架內']
+      },
+      {
+        text: '店員把 47 個蘋果平均裝在 4 個果籃內。\n(a) 每個果籃內有蘋果多少個？還餘蘋果多少個？\n(b) 店員把餘下的蘋果全部放在其中一個果籃內，這個果籃內有蘋果多少個？',
+        num1: 47, op: '÷', num2: 4, ansType: 'rem_put_in_one',
+        unit: '個', partAPrefix: '每個果籃內有蘋果', partRemPrefix: '還餘蘋果', partBPrefix: '這個果籃內共有蘋果',
+        keywords: ['47 個', '平均裝在 4 個果籃', '還餘', '其中一個果籃內']
+      },
+      {
+        text: '花店把 212 枝太陽花平均放在 9 個桶內。\n(a) 每個桶內有太陽花多少枝？還餘太陽花多少枝？\n(b) 把餘下的太陽花全部放在其中一個桶內，這個桶內有太陽花多少枝？',
+        num1: 212, op: '÷', num2: 9, ansType: 'rem_put_in_one',
+        unit: '枝', partAPrefix: '每個桶內有太陽花', partRemPrefix: '還餘太陽花', partBPrefix: '這個桶內共有太陽花',
+        keywords: ['212 枝', '平均放在 9 個桶', '還餘', '其中一個桶內']
+      },
+      {
+        text: '工友把 59 個籃球平均放在 6 個球車內。\n(a) 每個球車內有籃球多少個？還餘籃球多少個？\n(b) 工友把餘下的籃球全部放在其中一個球車內，這個球車內有籃球多少個？',
+        num1: 59, op: '÷', num2: 6, ansType: 'rem_put_in_one',
+        unit: '個', partAPrefix: '每個球車內有籃球', partRemPrefix: '還餘籃球', partBPrefix: '這個球車內共有籃球',
+        keywords: ['59 個', '平均放在 6 個球車', '還餘', '其中一個球車內']
+      },
+      {
+        text: '店員把 110 枝康乃馨平均放在 3 個花桶內。\n(a) 每個花桶內有康乃馨多少枝？還餘康乃馨多少枝？\n(b) 店員把餘下的康乃馨全部放在其中一個花桶內，這個花桶內有康乃馨多少枝？',
+        num1: 110, op: '÷', num2: 3, ansType: 'rem_put_in_one',
+        unit: '枝', partAPrefix: '每個花桶內有康乃馨', partRemPrefix: '還餘康乃馨', partBPrefix: '這個花桶內共有康乃馨',
+        keywords: ['110 枝', '平均放在 3 個花桶', '還餘', '其中一個花桶內']
+      },
+      {
+        text: '麵包師把 79 個菠蘿包平均放在 8 個盤子上。\n(a) 每個盤子上有菠蘿包多少個？還餘菠蘿包多少個？\n(b) 師傅把餘下的菠蘿包全部放在其中一個盤子上，這個盤子上有菠蘿包多少個？',
+        num1: 79, op: '÷', num2: 8, ansType: 'rem_put_in_one',
+        unit: '個', partAPrefix: '每個盤子上有菠蘿包', partRemPrefix: '還餘菠蘿包', partBPrefix: '這個盤子上共有菠蘿包',
+        keywords: ['79 個', '平均放在 8 個盤子', '還餘', '其中一個盤子上']
+      },
+      {
+        text: '文具店把 143 枝顏色筆平均放在 5 個筆筒內。\n(a) 每個筆筒內有顏色筆多少枝？還餘顏色筆多少枝？\n(b) 店主把餘下的顏色筆全部放在其中一個筆筒內，這個筆筒內有顏色筆多少枝？',
+        num1: 143, op: '÷', num2: 5, ansType: 'rem_put_in_one',
+        unit: '枝', partAPrefix: '每個筆筒內有顏色筆', partRemPrefix: '還餘顏色筆', partBPrefix: '這個筆筒內共有顏色筆',
+        keywords: ['143 枝', '平均放在 5 個筆筒', '還餘', '其中一個筆筒內']
+      }
+    ];
+
+    // Dynamic Question Generator (unlimited unique questions for Levels 1–5!)
+    function generateDynamicQuestion(levelId, usedSignatures) {
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+      // If Level 5, pick evenly/randomly from levels 1–4
+      const targetLevel = levelId === 5 ? randInt(1, 4) : levelId;
+
+      // Helper: generate 2-digit or 3-digit dividend with remainder
+      const makeDivWithRem = () => {
+        const is3Digit = Math.random() < 0.5;
+        const divisor = randInt(3, 9);
+        const minQuot = is3Digit ? Math.ceil(100 / divisor) : Math.max(4, Math.ceil(20 / divisor));
+        const maxQuot = is3Digit ? Math.floor(320 / divisor) : Math.floor(95 / divisor);
+        const quot = randInt(minQuot, Math.max(minQuot, maxQuot));
+        const rem = randInt(1, divisor - 1);
+        return { total: divisor * quot + rem, divisor, quot, rem };
+      };
+
+      for (let attempt = 0; attempt < 50; attempt++) {
+        let q = null;
+
+        if (targetLevel === 1) {
+          const type = randInt(1, 5);
+          if (type === 1) {
+            const base = randInt(11, 25);
+            const mult = randInt(3, 6);
+            q = {
+              text: `文具店有鉛筆 ${base} 枝，原子筆的數量是鉛筆的 ${mult} 倍，原子筆有多少枝？`,
+              num1: base, op: '×', num2: mult, ans: base * mult, ansType: 'normal', unit: '枝',
+              keywords: [`${base} 枝`, `是鉛筆的 ${mult} 倍`, '原子筆'],
+              barType: 'times_mul', barMeta: { base: '鉛筆', target: '原子筆', known: `${base} 枝`, mult, ask: '多少枝？' }
+            };
+          } else if (type === 2) {
+            const small = randInt(6, 15);
+            const mult = randInt(3, 8);
+            const big = small * mult;
+            q = {
+              text: `書櫃有故事書 ${big} 本，是漫畫書的 ${mult} 倍，漫畫書有多少本？`,
+              num1: big, op: '÷', num2: mult, ans: small, ansType: 'normal', unit: '本',
+              keywords: [`${big} 本`, `是漫畫書的 ${mult} 倍`, '漫畫書'],
+              barType: 'times_div', barMeta: { big: '故事書', small: '漫畫書', known: `${big} 本`, mult, ask: '多少本？' }
+            };
+          } else if (type === 3) {
+            const half = randInt(18, 48);
+            if (Math.random() < 0.5) {
+              q = {
+                text: `公園裏有白鴿 ${half} 隻，白鴿的數量是麻雀的一半，麻雀有多少隻？`,
+                num1: half, op: '×', num2: 2, ans: half * 2, ansType: 'normal', unit: '隻',
+                keywords: [`${half} 隻`, '白鴿的數量是麻雀的一半', '麻雀'],
+                barType: 'half_mul', barMeta: { small: '白鴿', big: '麻雀', known: `${half} 隻`, ask: '多少隻？' }
+              };
+            } else {
+              const total = half * 2;
+              q = {
+                text: `圖書館有中文書 ${total} 本，英文書的數量是中文書的一半，英文書有多少本？`,
+                num1: total, op: '÷', num2: 2, ans: half, ansType: 'normal', unit: '本',
+                keywords: [`${total} 本`, '英文書的數量是中文書的一半', '英文書'],
+                barType: 'half_div', barMeta: { big: '中文書', small: '英文書', known: `${total} 本`, ask: '多少本？' }
+              };
+            }
+          } else if (type === 4) {
+            const per = randInt(6, 15);
+            const cnt = randInt(3, 9);
+            q = {
+              text: `每盒朱古力有 ${per} 粒，媽媽買了 ${cnt} 盒，共有朱古力多少粒？`,
+              num1: per, op: '×', num2: cnt, ans: per * cnt, ansType: 'normal', unit: '粒',
+              keywords: [`每盒朱古力有 ${per} 粒`, `${cnt} 盒`, '共有'],
+              barType: 'mul', barMeta: { item: '朱古力', per: `每盒 ${per} 粒`, count: `${cnt} 盒`, ask: '多少粒？' }
+            };
+          } else {
+            const per = randInt(4, 9);
+            const cnt = randInt(6, 14);
+            const total = per * cnt;
+            q = {
+              text: `老師把 ${total} 張貼紙平均分給 ${per} 位同學，每位同學可分得貼紙多少張？`,
+              num1: total, op: '÷', num2: per, ans: cnt, ansType: 'normal', unit: '張',
+              keywords: [`${total} 張`, `平均分給 ${per} 位`, '每位'],
+              barType: 'div_size', barMeta: { item: '貼紙', total: `${total} 張`, count: `平均分給 ${per} 位`, ask: '每位多少張？' }
+            };
+          }
+        } else if (targetLevel === 2) {
+          // 捨去餘數 + 還欠多少（兩位數或三位數 ÷ 一位數）
+          const { total, divisor } = makeDivWithRem();
+          const templates = [
+            {
+              t: `餅店有 ${total} 塊曲奇，每 ${divisor} 塊包成一袋。\n(a) 最多可包成多少袋？\n(b) 還欠曲奇多少塊才可多包一袋？`,
+              u: '袋', ru: '塊', pA: '最多可包成', pB: '還欠曲奇', sB: '才可多包一袋',
+              kw: [`${total} 塊`, `每 ${divisor} 塊`, '最多可包成', '還欠']
+            },
+            {
+              t: `做一個花環要 ${divisor} 張彩紙，現有 ${total} 張彩紙。\n(a) 最多可做多少個花環？\n(b) 還欠彩紙多少張才可多做一個花環？`,
+              u: '個', ru: '張', pA: '最多可做', pB: '還欠彩紙', sB: '才可多做一個',
+              kw: [`${divisor} 張`, `${total} 張`, '最多可做', '還欠']
+            },
+            {
+              t: `水果店有 ${total} 個奇異果，每 ${divisor} 個裝成一盒。\n(a) 最多可裝滿多少盒？\n(b) 還欠奇異果多少個才可多裝一盒？`,
+              u: '盒', ru: '個', pA: '最多可裝滿', pB: '還欠奇異果', sB: '才可多裝一盒',
+              kw: [`${total} 個`, `每 ${divisor} 個`, '最多可裝滿', '還欠']
+            }
+          ];
+          const tpl = pick(templates);
+          q = {
+            text: tpl.t, num1: total, op: '÷', num2: divisor, ansType: 'rem_drop_need',
+            unit: tpl.u, remUnit: tpl.ru, partAPrefix: tpl.pA, partBPrefix: tpl.pB, partBSuffix: tpl.sB,
+            keywords: tpl.kw
+          };
+        } else if (targetLevel === 3) {
+          // 進一法 + 放滿最少要添加多少（兩位數或三位數 ÷ 一位數）
+          const { total, divisor } = makeDivWithRem();
+          const templates = [
+            {
+              t: `書櫃有 ${total} 本故事書，每個盒子可放書 ${divisor} 本。\n(a) 最少需要盒子多少個才可把所有書放好？\n(b) 如果每個盒子都放 ${divisor} 本書，最少要添加書多少本？`,
+              u: '個', ru: '本', pA: '最少需要盒子', pB: `每個盒都放 ${divisor} 本，最少要添加`, sB: '',
+              kw: [`${total} 本`, `可放書 ${divisor} 本`, '最少需要', '最少要添加']
+            },
+            {
+              t: `麵包店做了 ${total} 個蛋撻，每個盒可放 ${divisor} 個。\n(a) 最少需要盒子多少個才可把所有蛋撻放好？\n(b) 如果每個盒都放 ${divisor} 個蛋撻，最少要添加多少個？`,
+              u: '個', ru: '個', pA: '最少需要盒子', pB: `每個盒都放 ${divisor} 個，最少要添加`, sB: '',
+              kw: [`${total} 個`, `可放 ${divisor} 個`, '最少需要', '最少要添加']
+            },
+            {
+              t: `有 ${total} 位同學乘車，每輛小巴可坐 ${divisor} 人。\n(a) 最少需要小巴多少輛？\n(b) 如果每輛小巴都坐滿 ${divisor} 人，最少要再加多少位同學？`,
+              u: '輛', ru: '位', pA: '最少需要小巴', pB: `每輛車都坐滿 ${divisor} 人，最少要再加`, sB: '',
+              kw: [`${total} 位`, `可坐 ${divisor} 人`, '最少需要', '最少要再加']
+            }
+          ];
+          const tpl = pick(templates);
+          q = {
+            text: tpl.t, num1: total, op: '÷', num2: divisor, ansType: 'rem_ceil_need',
+            unit: tpl.u, remUnit: tpl.ru, partAPrefix: tpl.pA, partBPrefix: tpl.pB, partBSuffix: tpl.sB,
+            keywords: tpl.kw
+          };
+        } else {
+          // targetLevel === 4: 平均分 + 餘數全放其中一份（兩位數或三位數 ÷ 一位數）
+          const { total, divisor } = makeDivWithRem();
+          const templates = [
+            {
+              t: `花店店員把 ${total} 枝鬱金香平均放在 ${divisor} 個桶內。\n(a) 每個桶內有鬱金香多少枝？還餘多少枝？\n(b) 店員把餘下的鬱金香全部放在其中一個桶內，這個桶內有鬱金香多少枝？`,
+              u: '枝', pA: '每個桶內有鬱金香', pR: '還餘鬱金香', pB: '這個桶內共有鬱金香',
+              kw: [`${total} 枝`, `平均放在 ${divisor} 個桶`, '還餘', '其中一個桶內']
+            },
+            {
+              t: `果農把 ${total} 個橙平均放在 ${divisor} 個籃子內。\n(a) 每個籃子內有橙多少個？還餘多少個？\n(b) 果農把餘下的橙全部放在其中一個籃子內，這個籃子內有橙多少個？`,
+              u: '個', pA: '每個籃子內有橙', pR: '還餘橙', pB: '這個籃子內共有橙',
+              kw: [`${total} 個`, `平均放在 ${divisor} 個籃子`, '還餘', '其中一個籃子內']
+            },
+            {
+              t: `老師把 ${total} 粒糖果平均放在 ${divisor} 個袋子內。\n(a) 每個袋子內有糖果多少粒？還餘多少粒？\n(b) 老師把餘下的糖果全部放在其中一個袋子內，這個袋子內有糖果多少粒？`,
+              u: '粒', pA: '每個袋子內有糖果', pR: '還餘糖果', pB: '這個袋子內共有糖果',
+              kw: [`${total} 粒`, `平均放在 ${divisor} 個袋子`, '還餘', '其中一個袋子內']
+            }
+          ];
+          const tpl = pick(templates);
+          q = {
+            text: tpl.t, num1: total, op: '÷', num2: divisor, ansType: 'rem_put_in_one',
+            unit: tpl.u, partAPrefix: tpl.pA, partRemPrefix: tpl.pR, partBPrefix: tpl.pB,
+            keywords: tpl.kw
+          };
+        }
+
+        const sig = `${q.num1}${q.op}${q.num2}_${q.ansType}`;
+        if (!usedSignatures.has(sig)) {
+          usedSignatures.add(sig);
+          return q;
+        }
+      }
+      return { text: '每盒有 8 粒糖果，買了 7 盒，共有多少粒？', num1: 8, op: '×', num2: 7, ans: 56, ansType: 'normal', unit: '粒', keywords: ['每盒', '7 盒', '共有'] };
+    }
+
+    /* =========================================================================
+       5. APP STATE & PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = 'p3_math_adventure_v3';
+
+    let appData = {
+      unlockedLevel: 1,
+      freePlay: true, // Default ON for easy demo / teacher switching
+      stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      customQuestions: { 1: [], 2: [], 3: [], 4: [] }
+    };
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = {
+            ...appData,
+            ...parsed,
+            stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, ...(parsed.stars || {}) },
+            customQuestions: { 1: [], 2: [], 3: [], 4: [], ...(parsed.customQuestions || {}) }
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveAppData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {}
+    }
+
+    let gameState = {
+      levelId: 1,
+      completed: 0,
+      target: 10,
+      mistakes: 0,
+      streak: 0,
+      queue: [],
+      usedSignatures: new Set(),
+      currentQ: null,
+      selectedOp: null,
+      activeEqInput: 'eqNum1',
+      step1Done: false,
+      step2Done: false,
+      keywordVisible: false,
+      barModelVisible: false
+    };
+
+    /* =========================================================================
+       6. VIEW NAVIGATION & HOME RENDERING
+       ========================================================================= */
+    function showView(viewId) {
+      ['view-home', 'view-strategy', 'view-game', 'view-complete'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+      document.getElementById('headerHomeBtn').classList.toggle('hidden', viewId === 'view-home');
+      document.getElementById('teacherBtn').classList.toggle('hidden', viewId !== 'view-home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      playSound('click');
+      renderLevelCards();
+      showView('view-home');
+    }
+
+    function toggleFreePlay() {
+      appData.freePlay = document.getElementById('freePlayToggle').checked;
+      saveAppData();
+      playSound('click');
+      renderLevelCards();
+      showToast(appData.freePlay ? '🔓 已開啟自由模式，可隨時體驗全部 4 關！' : '🔒 已切換回闖關模式', 'info');
+    }
+
+    function renderLevelCards() {
+      document.getElementById('freePlayToggle').checked = appData.freePlay;
+      const container = document.getElementById('levelCardsContainer');
+      container.innerHTML = '';
+
+      LEVELS.forEach(lv => {
+        const isUnlocked = appData.freePlay || lv.id <= appData.unlockedLevel;
+        const stars = appData.stars[lv.id] || 0;
+        const starStr = stars > 0 ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '☆☆☆';
+
+        const card = document.createElement('div');
+        card.className = `relative rounded-3xl bg-white border-4 ${isUnlocked ? lv.border : 'border-slate-200 opacity-80'} p-5 shadow-lg flex flex-col justify-between gap-4 transition hover:-translate-y-1`;
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-black text-white bg-gradient-to-r ${lv.colorFrom} ${lv.colorTo}">
+                ${lv.badge}
+              </span>
+              <span class="text-lg tracking-widest" title="最佳星級">${starStr}</span>
+            </div>
+            <div class="text-5xl text-center py-2 select-none">${isUnlocked ? lv.emoji : '🔒'}</div>
+            <h3 class="text-xl font-black text-slate-800 text-center leading-snug">${lv.title}</h3>
+            <p class="text-xs sm:text-sm font-medium text-slate-500 text-center">${lv.subtitle}</p>
+          </div>
+
+          <button onclick="openLevelStrategy(${lv.id})" ${isUnlocked ? '' : 'disabled'}
+            class="btn-3d w-full py-3.5 rounded-2xl font-black text-base transition ${
+              isUnlocked
+                ? `bg-gradient-to-r ${lv.colorFrom} ${lv.colorTo} text-white shadow-md hover:brightness-105`
+                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+            }">
+            ${isUnlocked ? '查看策略並挑戰 🚀' : '完成上一關後解鎖 🔒'}
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       7. STRATEGY SCREEN
+       ========================================================================= */
+    function openLevelStrategy(levelId) {
+      playSound('click');
+      gameState.levelId = levelId;
+      const lv = LEVELS.find(l => l.id === levelId);
+      document.getElementById('strategyTitle').textContent = `${lv.badge}：${lv.title}`;
+      document.getElementById('strategyEmoji').textContent = lv.emoji;
+      document.getElementById('strategyBody').innerHTML = getStrategyHTML(levelId);
+      showView('view-strategy');
+    }
+
+    function revisitStrategy() {
+      playSound('click');
+      const lv = LEVELS.find(l => l.id === gameState.levelId);
+      document.getElementById('strategyTitle').textContent = `${lv.badge}：${lv.title}`;
+      document.getElementById('strategyEmoji').textContent = lv.emoji;
+      document.getElementById('strategyBody').innerHTML = getStrategyHTML(gameState.levelId);
+      showView('view-strategy');
+    }
+
+    /* =========================================================================
+       8. GAMEPLAY INITIALIZATION & QUESTION LOADING
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startLevelGame() {
+      playSound('click');
+      // If returning from revisitStrategy during an active game, resume!
+      if (gameState.currentQ && gameState.completed < gameState.target && gameState.queue.length >= 0 && document.getElementById('questionText').textContent) {
+        // Check if this is a brand new start vs revisit
+        if (gameState._inProgressForLevel === gameState.levelId) {
+          showView('view-game');
+          return;
+        }
+      }
+
+      const levelId = gameState.levelId;
+      const lv = LEVELS.find(l => l.id === levelId);
+      gameState.completed = 0;
+      gameState.target = lv ? (lv.defaultTarget || 10) : 10;
+      gameState.mistakes = 0;
+      gameState.streak = 0;
+      gameState.usedSignatures = new Set();
+      gameState._inProgressForLevel = levelId;
+
+      let basePool = [];
+      if (levelId === 5) {
+        // Level 5: Evenly pick 3 questions from each of Levels 1–4 (= 12 questions), then shuffle!
+        const pool1 = shuffleArray([...(appData.customQuestions[1] || []), ...LEVEL1_BASE_QUESTIONS]).slice(0, 3);
+        const pool2 = shuffleArray([...(appData.customQuestions[2] || []), ...LEVEL2_BASE_QUESTIONS]).slice(0, 3);
+        const pool3 = shuffleArray([...(appData.customQuestions[3] || []), ...LEVEL3_BASE_QUESTIONS]).slice(0, 3);
+        const pool4 = shuffleArray([...(appData.customQuestions[4] || []), ...LEVEL4_BASE_QUESTIONS]).slice(0, 3);
+        basePool = shuffleArray([...pool1, ...pool2, ...pool3, ...pool4].map(q => ({ ...q })));
+      } else {
+        const customQs = (appData.customQuestions[levelId] || []).map(q => ({ ...q }));
+        let builtInPool = [];
+        if (levelId === 1) builtInPool = shuffleArray(LEVEL1_BASE_QUESTIONS);
+        else if (levelId === 2) builtInPool = shuffleArray(LEVEL2_BASE_QUESTIONS);
+        else if (levelId === 3) builtInPool = shuffleArray(LEVEL3_BASE_QUESTIONS);
+        else builtInPool = shuffleArray(LEVEL4_BASE_QUESTIONS);
+        basePool = [...customQs, ...builtInPool];
+      }
+
+      basePool.forEach(q => gameState.usedSignatures.add(`${q.num1}${q.op}${q.num2}_${q.ansType}`));
+      gameState.queue = basePool;
+
+      document.getElementById('gameLevelBadge').textContent = `${lv.badge}：${lv.title}`;
+
+      showView('view-game');
+      loadNextQuestionFromQueue();
+    }
+
+    function loadNextQuestionFromQueue() {
+      let q = gameState.queue.shift();
+      if (!q) {
+        q = generateDynamicQuestion(gameState.levelId, gameState.usedSignatures);
+      }
+      gameState.currentQ = q;
+      gameState.selectedOp = null;
+      gameState.activeEqInput = 'eqNum1';
+      gameState.step1Done = false;
+      gameState.step2Done = false;
+      gameState.keywordVisible = false;
+      gameState.barModelVisible = false;
+
+      updateProgressUI();
+      renderCurrentQuestion();
+    }
+
+    function updateProgressUI() {
+      document.getElementById('completedCount').textContent = gameState.completed;
+      document.getElementById('targetCount').textContent = gameState.target;
+      document.getElementById('mistakeBadge').textContent = `答錯：${gameState.mistakes} 次`;
+
+      const streakBadge = document.getElementById('streakBadge');
+      if (gameState.streak >= 2) {
+        document.getElementById('streakCount').textContent = gameState.streak;
+        streakBadge.classList.remove('hidden');
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+
+      const pct = Math.min(100, Math.round((gameState.completed / gameState.target) * 100));
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+    }
+
+    function renderCurrentQuestion() {
+      const q = gameState.currentQ;
+      document.getElementById('questionNumberLabel').textContent = `📝 第 ${gameState.completed + 1} 題`;
+      renderQuestionText();
+
+      // Visual helper button label based on question type
+      const isBarModelQ = q.ansType === 'normal';
+      document.getElementById('barModelContainer').classList.add('hidden');
+      document.getElementById('barModelBtn').textContent = isBarModelQ ? '📊 顯示線段圖' : '📊 顯示分組與餘數圖解';
+      document.getElementById('barModelHeader').innerHTML = isBarModelQ
+        ? '<span>📊</span> 線段圖小幫手（看看誰較多、哪裏是總數與一份！）'
+        : '<span>📊</span> 分組與餘數點陣圖解（清楚看見完整分組與剩下的餘數！）';
+      document.getElementById('keywordHintBtn').textContent = '🔍 顯示關鍵字提示';
+
+      // Reset Step 2 controls
+      document.getElementById('step2Feedback').classList.add('hidden');
+      document.getElementById('submitAnsBtn').classList.remove('hidden');
+      document.getElementById('nextQuestionBtn').classList.add('hidden');
+      document.getElementById('helperDrawer').classList.add('hidden');
+      document.getElementById('step2Box').classList.add('hidden');
+
+      // ALL levels require Step 1 equation verification first!
+      document.getElementById('step1Box').classList.remove('hidden');
+      const num1El = document.getElementById('eqNum1');
+      const num2El = document.getElementById('eqNum2');
+      num1El.value = '';
+      num2El.value = '';
+      num1El.disabled = false;
+      num2El.disabled = false;
+      document.getElementById('opMulBtn').disabled = false;
+      document.getElementById('opDivBtn').disabled = false;
+      updateOperatorButtonsUI();
+
+      document.getElementById('step1StatusBadge').classList.add('hidden');
+      document.getElementById('step1Feedback').classList.add('hidden');
+      document.getElementById('step1ActionRow').classList.remove('hidden');
+      document.getElementById('quickNumArea').classList.remove('hidden');
+      document.getElementById('step1Box').className = 'rounded-2xl p-5 border-2 border-sky-200 bg-sky-50/60 space-y-4 transition-all';
+
+      // Build quick number bubbles from numbers in the question
+      const bubblesWrap = document.getElementById('quickNumBubbles');
+      bubblesWrap.innerHTML = '';
+      const uniqueNums = Array.from(new Set([q.num1, q.num2]));
+      uniqueNums.forEach(n => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = n;
+        btn.className = 'btn-3d px-4 py-1.5 rounded-xl bg-white hover:bg-sky-100 border-2 border-sky-300 text-sky-800 font-black font-num text-lg shadow-sm';
+        btn.onclick = () => fillQuickNumber(n);
+        bubblesWrap.appendChild(btn);
+      });
+
+      // Pop animation on card
+      const card = document.getElementById('questionCard');
+      card.classList.remove('animate-pop');
+      void card.offsetWidth;
+      card.classList.add('animate-pop');
+    }
+
+    function renderQuestionText() {
+      const q = gameState.currentQ;
+      let html = q.text.replace(/\n/g, '<br>');
+      if (gameState.keywordVisible && q.keywords && q.keywords.length > 0) {
+        q.keywords.forEach(kw => {
+          if (kw.trim()) {
+            const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            html = html.replace(new RegExp(escaped, 'g'), `<span class="kw-highlight">${kw}</span>`);
+          }
+        });
+      }
+      document.getElementById('questionText').innerHTML = html;
+    }
+
+    function toggleKeywordHint() {
+      playSound('click');
+      gameState.keywordVisible = !gameState.keywordVisible;
+      document.getElementById('keywordHintBtn').textContent = gameState.keywordVisible ? '🔍 隱藏關鍵字提示' : '🔍 顯示關鍵字提示';
+      renderQuestionText();
+    }
+
+    function toggleBarModel() {
+      playSound('click');
+      gameState.barModelVisible = !gameState.barModelVisible;
+      const box = document.getElementById('barModelContainer');
+      box.classList.toggle('hidden', !gameState.barModelVisible);
+      const isBarModelQ = gameState.currentQ.ansType === 'normal';
+      document.getElementById('barModelBtn').textContent = gameState.barModelVisible
+        ? (isBarModelQ ? '📊 隱藏線段圖' : '📊 隱藏分組圖解')
+        : (isBarModelQ ? '📊 顯示線段圖' : '📊 顯示分組與餘數圖解');
+      if (gameState.barModelVisible) {
+        document.getElementById('barModelSvgWrap').innerHTML = isBarModelQ
+          ? buildBarModelSVG(gameState.currentQ)
+          : buildDotGroupSVG(gameState.currentQ);
+      }
+    }
+
+    function buildDotGroupSVG(q) {
+      // Visual dot-grouping & remainder helper for Levels 2–4
+      const divisor = q.num2;
+      const quot = Math.floor(q.num1 / q.num2);
+      const rem = q.num1 % q.num2;
+
+      if (q.ansType === 'rem_put_in_one') {
+        // Level 4 visual: divisor containers, each with quot items, plus rem extra items going into one container
+        const showBoxes = Math.min(divisor, 8);
+        const boxW = 46;
+        const gap = 8;
+        const svgW = Math.max(360, showBoxes * (boxW + gap) + 28);
+        let boxesHtml = '';
+        for (let i = 0; i < showBoxes; i++) {
+          const bx = 14 + i * (boxW + gap);
+          const isFirst = i === 0;
+          boxesHtml += `
+            <rect x="${bx}" y="30" width="${boxW}" height="34" rx="8" fill="${isFirst ? '#FCE7F3' : '#E0F2FE'}" stroke="${isFirst ? '#EC4899' : '#38BDF8'}" stroke-width="2"/>
+            <text x="${bx + boxW / 2}" y="52" text-anchor="middle" font-size="13" font-weight="900" fill="${isFirst ? '#9D174D' : '#0369A1'}">${quot}</text>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 ${svgW} 126" class="w-full max-w-lg h-auto">
+            <text x="14" y="20" font-size="12.5" font-weight="800" fill="#0369A1">🪣 平均分成 ${divisor} 份，每份原本有 ${quot} ${q.unit}（共 ${quot * divisor} ${q.unit}）：</text>
+            ${boxesHtml}
+            <rect x="14" y="74" width="${svgW - 28}" height="42" rx="10" fill="#FFF1F2" stroke="#FB7185" stroke-dasharray="5 3" stroke-width="2"/>
+            <text x="24" y="99" font-size="12" font-weight="800" fill="#BE123C">✨ 還餘 ${rem} ${q.unit} → 全部放進其中 1 份，這份變成 ${quot} + ${rem} = ${quot + rem} ${q.unit}！</text>
+          </svg>
+        `;
+      }
+
+      const maxShowGroups = Math.min(quot, 10);
+      const hasMoreGroups = quot > 10;
+      const dotR = 5;
+      const dotGap = 14;
+      const groupW = Math.max(46, divisor * dotGap + 14);
+      const cols = Math.min(4, maxShowGroups + (hasMoreGroups ? 1 : 0));
+      const rows = Math.ceil((maxShowGroups + (hasMoreGroups ? 1 : 0)) / cols);
+      const svgW = Math.max(360, cols * (groupW + 12) + 24);
+      const remBoxY = 34 + rows * 38 + 10;
+      const svgH = remBoxY + 64;
+
+      let groupsHtml = '';
+      for (let g = 0; g < maxShowGroups; g++) {
+        const r = Math.floor(g / cols);
+        const c = g % cols;
+        const gx = 14 + c * (groupW + 12);
+        const gy = 30 + r * 38;
+        groupsHtml += `<rect x="${gx}" y="${gy}" width="${groupW}" height="28" rx="8" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.8"/>`;
+        for (let d = 0; d < divisor; d++) {
+          const cx = gx + 11 + d * dotGap;
+          const cy = gy + 14;
+          groupsHtml += `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="#0284C7"/>`;
+        }
+      }
+      if (hasMoreGroups) {
+        const idx = maxShowGroups;
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const gx = 14 + c * (groupW + 12);
+        const gy = 30 + r * 38;
+        groupsHtml += `<rect x="${gx}" y="${gy}" width="${groupW}" height="28" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-dasharray="4 2" stroke-width="1.5"/>`;
+        groupsHtml += `<text x="${gx + groupW / 2}" y="${gy + 19}" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">…共 ${quot} 組</text>`;
+      }
+
+      // Remainder box with dashed missing slots (great for both Level 2 & Level 3 Part b!)
+      let remDots = '';
+      for (let d = 0; d < rem; d++) {
+        remDots += `<circle cx="${26 + d * dotGap}" cy="${remBoxY + 26}" r="${dotR + 0.5}" fill="#E11D48"/>`;
+      }
+      for (let d = rem; d < divisor; d++) {
+        remDots += `<circle cx="${26 + d * dotGap}" cy="${remBoxY + 26}" r="${dotR + 0.5}" fill="none" stroke="#E11D48" stroke-dasharray="2 2" stroke-width="1.8"/>`;
+      }
+
+      const remLabel = `餘下 ${rem}（實心點），虛線空位 = 還欠／要添加 ${divisor - rem} 才湊滿 ${divisor}！`;
+
+      return `
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full max-w-lg h-auto">
+          <text x="14" y="20" font-size="13" font-weight="800" fill="#0369A1">📦 每 ${divisor} 個一組，共有 ${quot} 個完整分組（共 ${quot * divisor}）：</text>
+          ${groupsHtml}
+          <rect x="14" y="${remBoxY}" width="${svgW - 28}" height="52" rx="10" fill="#FFF1F2" stroke="#FB7185" stroke-dasharray="5 3" stroke-width="2"/>
+          ${remDots}
+          <text x="22" y="${remBoxY + 46}" font-size="11.5" font-weight="800" fill="#BE123C">${remLabel}</text>
+        </svg>
+      `;
+    }
+
+    function buildBarModelSVG(q) {
+      // Textbook-style SVG bar model for Level 1
+      if (q.barType === 'times_mul') {
+        const m = q.barMeta;
+        const segW = Math.min(62, Math.floor(290 / m.mult));
+        let segs = '';
+        for (let i = 0; i < m.mult; i++) {
+          segs += `<rect x="${76 + i * segW}" y="62" width="${segW}" height="26" rx="3" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>`;
+        }
+        return `
+          <svg viewBox="0 0 420 112" class="w-full max-w-md h-auto">
+            <line x1="74" y1="15" x2="74" y2="96" stroke="#475569" stroke-width="2.5"/>
+            <text x="66" y="42" text-anchor="end" font-size="13" font-weight="700" fill="#334155">${m.base}</text>
+            <rect x="76" y="24" width="${segW}" height="26" rx="3" fill="#FECDD3" stroke="#E11D48" stroke-width="2"/>
+            <text x="${76 + segW / 2}" y="41" text-anchor="middle" font-size="11" font-weight="800" fill="#881337">${m.known}</text>
+
+            <text x="66" y="80" text-anchor="end" font-size="13" font-weight="700" fill="#334155">${m.target}</text>
+            ${segs}
+            <text x="${76 + (segW * m.mult) / 2}" y="106" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0369A1">${m.ask}（共 ${m.mult} 份，是 ${m.mult} 倍）</text>
+          </svg>
+        `;
+      }
+      if (q.barType === 'times_div') {
+        const m = q.barMeta;
+        const segW = Math.min(54, Math.floor(290 / m.mult));
+        let segs = '';
+        for (let i = 0; i < m.mult; i++) {
+          segs += `<rect x="${76 + i * segW}" y="24" width="${segW}" height="26" rx="3" fill="#DDD6FE" stroke="#8B5CF6" stroke-width="2"/>`;
+        }
+        return `
+          <svg viewBox="0 0 420 112" class="w-full max-w-md h-auto">
+            <line x1="74" y1="15" x2="74" y2="96" stroke="#475569" stroke-width="2.5"/>
+            <text x="${76 + (segW * m.mult) / 2}" y="17" text-anchor="middle" font-size="12" font-weight="800" fill="#5B21B6">共 ${m.known}（分成 ${m.mult} 份）</text>
+            <text x="66" y="42" text-anchor="end" font-size="13" font-weight="700" fill="#334155">${m.big}</text>
+            ${segs}
+
+            <text x="66" y="80" text-anchor="end" font-size="13" font-weight="700" fill="#334155">${m.small}</text>
+            <rect x="76" y="62" width="${segW}" height="26" rx="3" fill="#BBF7D0" stroke="#10B981" stroke-width="2"/>
+            <text x="${76 + segW / 2}" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">${m.ask}（求 1 份）</text>
+          </svg>
+        `;
+      }
+      if (q.barType === 'half_mul') {
+        const m = q.barMeta;
+        return `
+          <svg viewBox="0 0 420 110" class="w-full max-w-md h-auto">
+            <line x1="72" y1="15" x2="72" y2="95" stroke="#475569" stroke-width="2.5"/>
+            <text x="64" y="42" text-anchor="end" font-size="14" font-weight="700" fill="#334155">${m.small}</text>
+            <rect x="74" y="24" width="150" height="26" rx="4" fill="#DDD6FE" stroke="#8B5CF6" stroke-width="2"/>
+            <text x="149" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#4C1D95">${m.known}</text>
+
+            <text x="64" y="80" text-anchor="end" font-size="14" font-weight="700" fill="#334155">${m.big}</text>
+            <rect x="74" y="62" width="150" height="26" rx="4" fill="#BBF7D0" stroke="#10B981" stroke-width="2"/>
+            <rect x="224" y="62" width="150" height="26" rx="4" fill="#BBF7D0" stroke="#10B981" stroke-width="2"/>
+            <text x="224" y="80" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">${m.ask}（有 2 份）</text>
+          </svg>
+        `;
+      }
+      if (q.barType === 'half_div') {
+        const m = q.barMeta;
+        return `
+          <svg viewBox="0 0 420 110" class="w-full max-w-md h-auto">
+            <line x1="72" y1="15" x2="72" y2="95" stroke="#475569" stroke-width="2.5"/>
+            <text x="64" y="42" text-anchor="end" font-size="14" font-weight="700" fill="#334155">${m.big}</text>
+            <rect x="74" y="24" width="150" height="26" rx="4" fill="#DDD6FE" stroke="#8B5CF6" stroke-width="2"/>
+            <rect x="224" y="24" width="150" height="26" rx="4" fill="#DDD6FE" stroke="#8B5CF6" stroke-width="2"/>
+            <text x="224" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#4C1D95">共 ${m.known}</text>
+
+            <text x="64" y="80" text-anchor="end" font-size="14" font-weight="700" fill="#334155">${m.small}</text>
+            <rect x="74" y="62" width="150" height="26" rx="4" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+            <text x="149" y="80" text-anchor="middle" font-size="13" font-weight="800" fill="#0369A1">${m.ask}（一半）</text>
+          </svg>
+        `;
+      }
+      // General equal-groups bar model
+      const isMul = q.op === '×';
+      const topLabel = isMul ? `共 ${q.num2} 份` : `總共 ${q.num1}`;
+      const segLabel = isMul ? `每份 ${q.num1}` : (q.barType === 'div_size' ? '每份 ？' : `每份 ${q.num2}`);
+      const botLabel = isMul ? '總共多少？' : (q.barType === 'div_size' ? `平均分成 ${q.num2} 份` : '可以分成多少份？');
+      return `
+        <svg viewBox="0 0 420 110" class="w-full max-w-md h-auto">
+          <text x="210" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="#4C1D95">${topLabel}</text>
+          <path d="M 40 34 Q 40 28 50 28 L 200 28 Q 210 28 210 24 Q 210 28 220 28 L 370 28 Q 380 28 380 34" fill="none" stroke="#64748B" stroke-width="1.8"/>
+
+          <rect x="40" y="38" width="85" height="30" rx="3" fill="#E9D5FF" stroke="#9333EA" stroke-width="2"/>
+          <rect x="125" y="38" width="85" height="30" rx="3" fill="#F3E8FF" stroke="#9333EA" stroke-width="2"/>
+          <rect x="210" y="38" width="85" height="30" rx="3" fill="#F3E8FF" stroke="#9333EA" stroke-width="2"/>
+          <rect x="295" y="38" width="85" height="30" rx="3" fill="#E9D5FF" stroke="#9333EA" stroke-width="2"/>
+
+          <text x="82" y="58" text-anchor="middle" font-size="12" font-weight="800" fill="#581C87">${segLabel}</text>
+          <text x="252" y="58" text-anchor="middle" font-size="15" font-weight="800" fill="#7E22CE">……</text>
+
+          <path d="M 40 74 Q 40 80 50 80 L 200 80 Q 210 80 210 84 Q 210 80 220 80 L 370 80 Q 380 80 380 74" fill="none" stroke="#64748B" stroke-width="1.8"/>
+          <text x="210" y="102" text-anchor="middle" font-size="14" font-weight="800" fill="#B45309">${botLabel}</text>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       9. STEP 1: EQUATION INTERACTION & VALIDATION
+       ========================================================================= */
+    function setActiveEqInput(id) {
+      gameState.activeEqInput = id;
+    }
+
+    function fillQuickNumber(val) {
+      if (gameState.step1Done) return;
+      playSound('click');
+      const n1 = document.getElementById('eqNum1');
+      const n2 = document.getElementById('eqNum2');
+      if (!n1.value) {
+        n1.value = val;
+        gameState.activeEqInput = 'eqNum2';
+      } else if (!n2.value) {
+        n2.value = val;
+      } else {
+        document.getElementById(gameState.activeEqInput).value = val;
+        gameState.activeEqInput = gameState.activeEqInput === 'eqNum1' ? 'eqNum2' : 'eqNum1';
+      }
+    }
+
+    function clearEquationInputs() {
+      if (gameState.step1Done) return;
+      playSound('click');
+      document.getElementById('eqNum1').value = '';
+      document.getElementById('eqNum2').value = '';
+      gameState.selectedOp = null;
+      gameState.activeEqInput = 'eqNum1';
+      updateOperatorButtonsUI();
+    }
+
+    function selectOperator(op) {
+      if (gameState.step1Done) return;
+      playSound('click');
+      gameState.selectedOp = op;
+      updateOperatorButtonsUI();
+    }
+
+    function updateOperatorButtonsUI() {
+      const mulBtn = document.getElementById('opMulBtn');
+      const divBtn = document.getElementById('opDivBtn');
+      if (gameState.selectedOp === '×') {
+        mulBtn.className = 'btn-3d w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-amber-500 bg-amber-400 text-white text-3xl font-black shadow-[0_4px_0_#D97706] scale-105 flex items-center justify-center transition';
+      } else {
+        mulBtn.className = 'btn-3d w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-amber-300 bg-white text-amber-600 text-3xl font-black shadow-[0_4px_0_#FCD34D] hover:bg-amber-50 flex items-center justify-center transition';
+      }
+
+      if (gameState.selectedOp === '÷') {
+        divBtn.className = 'btn-3d w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-purple-600 bg-purple-500 text-white text-3xl font-black shadow-[0_4px_0_#7E22CE] scale-105 flex items-center justify-center transition';
+      } else {
+        divBtn.className = 'btn-3d w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-purple-300 bg-white text-purple-600 text-3xl font-black shadow-[0_4px_0_#D8B4FE] hover:bg-purple-50 flex items-center justify-center transition';
+      }
+    }
+
+    function checkEquation() {
+      const q = gameState.currentQ;
+      const v1 = parseInt(document.getElementById('eqNum1').value, 10);
+      const v2 = parseInt(document.getElementById('eqNum2').value, 10);
+      const op = gameState.selectedOp;
+      const fb = document.getElementById('step1Feedback');
+
+      if (isNaN(v1) || isNaN(v2) || !op) {
+        fb.className = 'rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-amber-100 text-amber-900 border border-amber-300';
+        fb.textContent = '💡 請先填好兩個數字，並選擇「×」或「÷」符號喔！';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      let isCorrect = false;
+      if (q.op === '×') {
+        isCorrect = (op === '×') && ((v1 === q.num1 && v2 === q.num2) || (v1 === q.num2 && v2 === q.num1));
+      } else {
+        isCorrect = (op === '÷') && (v1 === q.num1 && v2 === q.num2);
+      }
+
+      if (isCorrect) {
+        playSound('correct');
+        gameState.step1Done = true;
+        document.getElementById('eqNum1').disabled = true;
+        document.getElementById('eqNum2').disabled = true;
+        document.getElementById('opMulBtn').disabled = true;
+        document.getElementById('opDivBtn').disabled = true;
+        document.getElementById('step1StatusBadge').classList.remove('hidden');
+        document.getElementById('step1ActionRow').classList.add('hidden');
+        document.getElementById('quickNumArea').classList.add('hidden');
+        document.getElementById('step1Box').className = 'rounded-2xl p-5 border-2 border-emerald-300 bg-emerald-50/40 space-y-3 transition-all';
+
+        fb.className = 'rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        fb.textContent = '🌟 太棒了！橫式完全正確！現在請計算答案吧！';
+        fb.classList.remove('hidden');
+
+        openStep2(v1, op, v2);
+      } else {
+        // Wrong equation -> Target + 1!
+        registerMistake();
+        let hint = '再仔細讀一讀題目，看看應該用什麼數字和符號！';
+        if (op !== q.op) {
+          hint = q.op === '×'
+            ? '🤔 符號不對喔！這題是在求「總數」或「某數的幾倍」（較多的一方），應該用乘法 (×) 喔！'
+            : '🤔 符號不對喔！這題是要把總數「平均分／分成幾份」或求較少的一份，應該用除法 (÷) 喔！';
+        } else if (q.op === '÷' && v1 === q.num2 && v2 === q.num1) {
+          hint = '🔄 除法的數字放反了！記住：要把「總數（被除數）」放在除號前面喔！';
+        } else {
+          hint = '🔢 數字填錯了喔！請檢查題目裏出現的兩個數字（例如「一半」代表數字 2）。';
+        }
+
+        fb.className = 'rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-rose-100 text-rose-800 border border-rose-300 animate-shake';
+        fb.textContent = hint;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       10. STEP 2: ANSWER CALCULATION & REMAINDER HANDLING
+       ========================================================================= */
+    function openStep2(v1, op, v2) {
+      const q = gameState.currentQ;
+      const eqBox = document.getElementById('confirmedEqBox');
+      document.getElementById('confirmedEqDisplay').textContent = `${v1} ${op} ${v2} = ?`;
+
+      const area = document.getElementById('answerInputArea');
+      if (q.ansType === 'rem_drop_need' || q.ansType === 'rem_ceil_need') {
+        eqBox.classList.add('hidden');
+        const pA = q.partAPrefix || (q.ansType === 'rem_drop_need' ? '最多可做' : '最少需要');
+        const pB = q.partBPrefix || (q.ansType === 'rem_drop_need' ? '還欠' : '最少要添加');
+        const sB = q.partBSuffix || '';
+        const rUnit = q.remUnit || q.unit;
+        area.innerHTML = `
+          <div class="w-full space-y-3.5">
+            <!-- Sub-step 1: Horizontal Equation = [ ] ... [ ] -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-sky-200 space-y-2">
+              <div class="text-xs sm:text-sm font-black text-sky-800 text-center">① 先完成橫式計算</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xl sm:text-2xl font-black font-num text-slate-800">
+                <span class="text-emerald-700">${v1} ${op} ${v2} =</span>
+                <input type="number" id="ansQuotInput" inputmode="numeric" placeholder="?"
+                  class="w-24 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-sky-400 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-sky-200">
+                <span class="text-slate-500 tracking-widest">……</span>
+                <input type="number" id="ansRemInput" inputmode="numeric" placeholder="?"
+                  class="w-20 sm:w-24 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-amber-400 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-amber-200">
+              </div>
+            </div>
+
+            <!-- Sub-step 2: Part (a) -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-emerald-300 space-y-2">
+              <div class="text-xs sm:text-sm font-black text-emerald-800 text-center">② 回答 (a) 題答句</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 text-base sm:text-xl font-black text-slate-800">
+                <span>${pA}</span>
+                <input type="number" id="ansPartAInput" inputmode="numeric" placeholder="?"
+                  class="w-24 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-emerald-500 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                <span class="text-emerald-700">${q.unit}。</span>
+              </div>
+            </div>
+
+            <!-- Sub-step 3: Part (b) -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-rose-300 space-y-2">
+              <div class="text-xs sm:text-sm font-black text-rose-800 text-center">③ 回答 (b) 題答句</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 text-base sm:text-xl font-black text-slate-800">
+                <span>${pB}</span>
+                <input type="number" id="ansPartBInput" inputmode="numeric" placeholder="?"
+                  class="w-24 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-rose-400 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-rose-200">
+                <span class="text-rose-700">${rUnit}</span>
+                ${sB ? `<span>${sB}。</span>` : '<span>。</span>'}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (q.ansType === 'rem_put_in_one') {
+        eqBox.classList.add('hidden');
+        const pA = q.partAPrefix || '每份有';
+        const pR = q.partRemPrefix || '還餘';
+        const pB = q.partBPrefix || '這份共有';
+        area.innerHTML = `
+          <div class="w-full space-y-3.5">
+            <!-- Sub-step 1: Horizontal Equation = [ ] ... [ ] -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-sky-200 space-y-2">
+              <div class="text-xs sm:text-sm font-black text-sky-800 text-center">① 先完成橫式計算</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xl sm:text-2xl font-black font-num text-slate-800">
+                <span class="text-emerald-700">${v1} ${op} ${v2} =</span>
+                <input type="number" id="ansQuotInput" inputmode="numeric" placeholder="?"
+                  class="w-24 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-sky-400 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-sky-200">
+                <span class="text-slate-500 tracking-widest">……</span>
+                <input type="number" id="ansRemInput" inputmode="numeric" placeholder="?"
+                  class="w-20 sm:w-24 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-amber-400 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-amber-200">
+              </div>
+            </div>
+
+            <!-- Sub-step 2: Part (a) Answer Sentence -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-emerald-300 space-y-2">
+              <div class="text-xs sm:text-sm font-black text-emerald-800 text-center">② 回答 (a) 題答句</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 text-base sm:text-xl font-black text-slate-800">
+                <span>${pA}</span>
+                <input type="number" id="ansPartA1Input" inputmode="numeric" placeholder="?"
+                  class="w-24 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-emerald-500 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                <span class="text-emerald-700">${q.unit}，</span>
+                <span>${pR}</span>
+                <input type="number" id="ansPartA2Input" inputmode="numeric" placeholder="?"
+                  class="w-20 sm:w-24 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-amber-500 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-amber-200">
+                <span class="text-emerald-700">${q.unit}。</span>
+              </div>
+            </div>
+
+            <!-- Sub-step 3: Part (b) Answer Sentence -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-rose-300 space-y-2">
+              <div class="text-xs sm:text-sm font-black text-rose-800 text-center">③ 回答 (b) 題答句（把剩下的全部放在其中一個內）</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 text-base sm:text-xl font-black text-slate-800">
+                <span>${pB}</span>
+                <input type="number" id="ansPartBInput" inputmode="numeric" placeholder="?"
+                  class="w-24 sm:w-28 h-12 sm:h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-rose-400 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-rose-200">
+                <span class="text-rose-700">${q.unit}。</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        eqBox.classList.remove('hidden');
+        area.innerHTML = `
+          <div class="flex items-center justify-center gap-3 text-xl font-black text-slate-700">
+            <span>答案：</span>
+            <input type="number" id="ansSingleInput" inputmode="numeric" placeholder="?"
+              class="w-32 h-14 text-center text-2xl font-black font-num rounded-xl border-[3px] border-emerald-500 bg-white shadow-sm focus:outline-none focus:ring-4 focus:ring-emerald-200">
+            <span class="text-emerald-800">${q.unit}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('step2Box').classList.remove('hidden');
+      setTimeout(() => {
+        const firstInput = area.querySelector('input');
+        if (firstInput) firstInput.focus();
+      }, 100);
+    }
+
+    function checkAnswer() {
+      if (gameState.step2Done) return;
+      const q = gameState.currentQ;
+      const fb = document.getElementById('step2Feedback');
+      let isCorrect = false;
+      let customHint = '🤔 計算結果好像不太對喔！打開草稿畫板再算一次吧！';
+
+      if (q.ansType === 'rem_drop_need' || q.ansType === 'rem_ceil_need') {
+        const qVal = parseInt(document.getElementById('ansQuotInput').value, 10);
+        const rVal = parseInt(document.getElementById('ansRemInput').value, 10);
+        const aVal = parseInt(document.getElementById('ansPartAInput').value, 10);
+        const bVal = parseInt(document.getElementById('ansPartBInput').value, 10);
+
+        if (isNaN(qVal) || isNaN(rVal) || isNaN(aVal) || isNaN(bVal)) {
+          fb.className = 'rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-amber-100 text-amber-900 border border-amber-300';
+          fb.textContent = '💡 請填好橫式的兩個方格，以及 (a) 題和 (b) 題答句的全部方格喔！';
+          fb.classList.remove('hidden');
+          return;
+        }
+
+        const expectedQuot = Math.floor(q.num1 / q.num2);
+        const expectedRem = q.num1 % q.num2;
+        const expectedA = q.ansType === 'rem_drop_need' ? expectedQuot : expectedQuot + 1;
+        const expectedB = q.num2 - expectedRem;
+
+        if (rVal >= q.num2) {
+          customHint = `🚨 小心！剩下的數 (${rVal}) 必須小於除數 (${q.num2}) 喔！代表還可以再分多一次！`;
+        } else if (qVal !== expectedQuot || rVal !== expectedRem) {
+          customHint = `🧮 橫式 (${q.num1} ÷ ${q.num2}) 算錯了喔！可以用草稿畫板再驗算一次！`;
+        } else if (aVal !== expectedA) {
+          customHint = q.ansType === 'rem_drop_need'
+            ? '🏮 橫式算對了！但 (a) 題問「最多」，剩下的不夠再包多一份，直接取前面那個數喔！'
+            : '📦 橫式算對了！但 (a) 題問「最少需要」，剩下的也要多用 1 個，所以答案要加 1 喔！';
+        } else if (bVal !== expectedB) {
+          customHint = `✨ (a) 題答對了！但 (b) 題問「還欠／最少要添加多少」才湊滿 ${q.num2}，要用「${q.num2} − ${expectedRem}」喔！`;
+        } else {
+          isCorrect = true;
+        }
+      } else if (q.ansType === 'rem_put_in_one') {
+        const qVal = parseInt(document.getElementById('ansQuotInput').value, 10);
+        const rVal = parseInt(document.getElementById('ansRemInput').value, 10);
+        const a1Val = parseInt(document.getElementById('ansPartA1Input').value, 10);
+        const a2Val = parseInt(document.getElementById('ansPartA2Input').value, 10);
+        const bVal = parseInt(document.getElementById('ansPartBInput').value, 10);
+
+        if (isNaN(qVal) || isNaN(rVal) || isNaN(a1Val) || isNaN(a2Val) || isNaN(bVal)) {
+          fb.className = 'rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-amber-100 text-amber-900 border border-amber-300';
+          fb.textContent = '💡 請填好橫式的兩個方格，以及 (a) 題和 (b) 題答句的全部方格喔！';
+          fb.classList.remove('hidden');
+          return;
+        }
+
+        const expectedQuot = Math.floor(q.num1 / q.num2);
+        const expectedRem = q.num1 % q.num2;
+        const expectedB = expectedQuot + expectedRem;
+
+        if (rVal >= q.num2) {
+          customHint = `🚨 小心！剩下的數 (${rVal}) 必須小於除數 (${q.num2}) 喔！`;
+        } else if (qVal !== expectedQuot || rVal !== expectedRem) {
+          customHint = `🧮 橫式 (${q.num1} ÷ ${q.num2}) 算錯了喔！打開草稿畫板再算一次吧！`;
+        } else if (a1Val !== expectedQuot || a2Val !== expectedRem) {
+          customHint = `📝 橫式算對了！請把橫式的兩個得數（${expectedQuot} 和 ${expectedRem}）正確填進 (a) 題答句的方格內喔！`;
+        } else if (bVal !== expectedB) {
+          customHint = `💐 (a) 題答對了！但 (b) 題要把剩下的 ${expectedRem} 全部放入其中一個原本有 ${expectedQuot} 的容器內，所以是「${expectedQuot} + ${expectedRem}」喔！`;
+        } else {
+          isCorrect = true;
+        }
+      } else {
+        const val = parseInt(document.getElementById('ansSingleInput').value, 10);
+        if (isNaN(val)) {
+          fb.className = 'rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-amber-100 text-amber-900 border border-amber-300';
+          fb.textContent = '💡 請先輸入你的計算答案喔！';
+          fb.classList.remove('hidden');
+          return;
+        }
+        isCorrect = (val === q.ans);
+      }
+
+      if (isCorrect) {
+        playSound('correct');
+        launchConfetti(60);
+        gameState.step2Done = true;
+        gameState.completed += 1;
+        gameState.streak += 1;
+        updateProgressUI();
+
+        document.querySelectorAll('#answerInputArea input').forEach(inp => inp.disabled = true);
+        document.getElementById('submitAnsBtn').classList.add('hidden');
+
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        nextBtn.textContent = gameState.completed >= gameState.target ? '查看過關成績 🏆' : '進入下一題 ➡️';
+        nextBtn.classList.remove('hidden');
+
+        const praises = ['🎉 答對了！你真是計算小天才！', '🌟 滿分表現！繼續保持！', '🚀 太厲害了！一步步邁向小博士！', '👏 好細心！算得又快又準！'];
+        fb.className = 'rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop';
+        fb.textContent = praises[Math.floor(Math.random() * praises.length)];
+        fb.classList.remove('hidden');
+      } else {
+        registerMistake();
+        fb.className = 'rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-rose-100 text-rose-800 border border-rose-300 animate-shake';
+        fb.textContent = customHint;
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function registerMistake() {
+      playSound('wrong');
+      gameState.mistakes += 1;
+      gameState.target += 1;
+      gameState.streak = 0;
+      updateProgressUI();
+
+      // Flash target count visibly
+      const targetEl = document.getElementById('targetCount');
+      targetEl.classList.remove('animate-target-flash');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('animate-target-flash');
+
+      showToast('⚠️ 目標 +1 題！再仔細想想喔，你可以的！💪', 'error');
+    }
+
+    function nextQuestion() {
+      playSound('click');
+      if (gameState.completed >= gameState.target) {
+        finishLevel();
+      } else {
+        loadNextQuestionFromQueue();
+      }
+    }
+
+    /* =========================================================================
+       11. LEVEL COMPLETE SCREEN
+       ========================================================================= */
+    function finishLevel() {
+      playSound('win');
+      launchConfetti(140);
+      gameState._inProgressForLevel = null;
+
+      const lv = LEVELS.find(l => l.id === gameState.levelId);
+      const totalAttempts = gameState.completed + gameState.mistakes;
+      const accuracy = Math.round((gameState.completed / totalAttempts) * 100);
+
+      let stars = 1;
+      let rank = '努力小勇士 🛡️';
+      if (gameState.mistakes === 0) {
+        stars = 3;
+        rank = '乘除小博士 🎓';
+      } else if (gameState.mistakes <= 2) {
+        stars = 2;
+        rank = '數學小精靈 ✨';
+      }
+
+      // Save progress
+      if (stars > (appData.stars[lv.id] || 0)) {
+        appData.stars[lv.id] = stars;
+      }
+      if (lv.id < 5 && appData.unlockedLevel <= lv.id) {
+        appData.unlockedLevel = lv.id + 1;
+      }
+      saveAppData();
+
+      document.getElementById('completeLevelTitle').textContent = `恭喜完成${lv.badge}！`;
+      document.getElementById('completeStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('completeRankTitle').textContent = rank;
+      document.getElementById('statCompleted').textContent = gameState.completed;
+      document.getElementById('statMistakes').textContent = gameState.mistakes;
+      document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+
+      document.getElementById('goNextLevelBtn').classList.toggle('hidden', lv.id >= 5);
+      showView('view-complete');
+    }
+
+    function replayCurrentLevel() {
+      gameState._inProgressForLevel = null;
+      openLevelStrategy(gameState.levelId);
+    }
+
+    function goToNextLevel() {
+      if (gameState.levelId < 5) {
+        gameState._inProgressForLevel = null;
+        openLevelStrategy(gameState.levelId + 1);
+      }
+    }
+
+    /* =========================================================================
+       12. HELPER DRAWER: SCRATCHPAD CANVAS & 9x9 MULTIPLICATION TABLE
+       ========================================================================= */
+    let scratchDrawing = false;
+    let scratchColor = '#1E293B';
+    const scratchCanvas = document.getElementById('scratchCanvas');
+    const scratchCtx = scratchCanvas.getContext('2d');
+
+    function resizeScratchpad() {
+      const rect = scratchCanvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        // Save current image before resize
+        const temp = scratchCanvas.toDataURL();
+        scratchCanvas.width = rect.width;
+        scratchCanvas.height = rect.height;
+        const img = new Image();
+        img.onload = () => scratchCtx.drawImage(img, 0, 0);
+        img.src = temp;
+      }
+    }
+
+    function toggleHelperDrawer() {
+      playSound('click');
+      const drawer = document.getElementById('helperDrawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        setTimeout(resizeScratchpad, 40);
+      }
+    }
+
+    function switchHelperTab(tab) {
+      playSound('click');
+      const isScratch = tab === 'scratch';
+      document.getElementById('helperScratchPanel').classList.toggle('hidden', !isScratch);
+      document.getElementById('helperMultPanel').classList.toggle('hidden', isScratch);
+      document.getElementById('tabScratchBtn').className = isScratch
+        ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-white font-bold text-xs sm:text-sm'
+        : 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs sm:text-sm';
+      document.getElementById('tabMultBtn').className = !isScratch
+        ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-white font-bold text-xs sm:text-sm'
+        : 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs sm:text-sm';
+      if (isScratch) setTimeout(resizeScratchpad, 40);
+    }
+
+    function setPenColor(color) {
+      scratchColor = color;
+    }
+
+    function clearScratchpad() {
+      scratchCtx.clearRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+    }
+
+    function getScratchPos(e) {
+      const rect = scratchCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      scratchDrawing = true;
+      const pos = getScratchPos(e);
+      scratchCtx.beginPath();
+      scratchCtx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(e) {
+      if (!scratchDrawing) return;
+      e.preventDefault();
+      const pos = getScratchPos(e);
+      scratchCtx.lineTo(pos.x, pos.y);
+      scratchCtx.strokeStyle = scratchColor;
+      scratchCtx.lineWidth = 3;
+      scratchCtx.lineCap = 'round';
+      scratchCtx.lineJoin = 'round';
+      scratchCtx.stroke();
+    }
+
+    function endDraw() {
+      scratchDrawing = false;
+    }
+
+    scratchCanvas.addEventListener('mousedown', startDraw);
+    scratchCanvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    scratchCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    scratchCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    // Build interactive 9x9 Multiplication Table
+    function buildMultTable() {
+      const wrap = document.getElementById('multTableGrid');
+      let html = '<table class="w-full border-collapse text-center font-num text-xs sm:text-sm">';
+      html += '<tr><th class="p-1.5 bg-amber-200 text-amber-900 border border-amber-300">×</th>';
+      for (let c = 1; c <= 9; c++) {
+        html += `<th class="p-1.5 bg-amber-100 text-amber-900 font-black border border-amber-200">${c}</th>`;
+      }
+      html += '</tr>';
+      for (let r = 1; r <= 9; r++) {
+        html += `<tr><th class="p-1.5 bg-amber-100 text-amber-900 font-black border border-amber-200">${r}</th>`;
+        for (let c = 1; c <= 9; c++) {
+          html += `<td onclick="showToast('${r} × ${c} = ${r * c}', 'info')" class="p-1.5 border border-slate-200 hover:bg-sky-200 hover:font-black cursor-pointer transition bg-white">${r * c}</td>`;
+        }
+        html += '</tr>';
+      }
+      html += '</table>';
+      wrap.innerHTML = html;
+    }
+
+    /* =========================================================================
+       13. TEACHER CUSTOM QUESTION MODAL (SUPPORTS LEVELS 1–4)
+       ========================================================================= */
+    function openTeacherModal() {
+      playSound('click');
+      onCustomLevelChange();
+      renderCustomQuestionsList();
+      document.getElementById('teacherModal').classList.remove('hidden');
+    }
+
+    function closeTeacherModal() {
+      playSound('click');
+      document.getElementById('teacherModal').classList.add('hidden');
+    }
+
+    function onCustomLevelChange() {
+      const lv = parseInt(document.getElementById('cqLevel').value, 10);
+      const isRemLv = lv >= 2;
+      document.getElementById('cqRemTypeWrap').classList.toggle('hidden', !isRemLv);
+      document.getElementById('cqFinalPromptWrap').classList.toggle('hidden', !isRemLv);
+      const opSel = document.getElementById('cqOp');
+      const hintEl = document.getElementById('cqRemTypeHint');
+      if (isRemLv) {
+        opSel.value = '÷';
+        opSel.disabled = true;
+        if (lv === 2) hintEl.textContent = '(a) 最多＝商 ｜ (b) 還欠＝除數−餘數';
+        else if (lv === 3) hintEl.textContent = '(a) 最少＝商+1 ｜ (b) 添加＝除數−餘數';
+        else hintEl.textContent = '(a) 每份與餘數 ｜ (b) 商+餘數';
+      } else {
+        opSel.disabled = false;
+      }
+    }
+
+    function saveCustomQuestion(e) {
+      e.preventDefault();
+      const lv = parseInt(document.getElementById('cqLevel').value, 10);
+      const text = document.getElementById('cqText').value.trim();
+      const num1 = parseInt(document.getElementById('cqNum1').value, 10);
+      const op = lv >= 2 ? '÷' : document.getElementById('cqOp').value;
+      const num2 = parseInt(document.getElementById('cqNum2').value, 10);
+      const unit = document.getElementById('cqUnit').value.trim();
+      const remUnit = document.getElementById('cqRemUnit').value.trim() || unit;
+      const kwRaw = document.getElementById('cqKeywords').value.trim();
+      const finalPrefix = document.getElementById('cqFinalPrefix').value.trim();
+      const errEl = document.getElementById('cqError');
+
+      if (lv === 1 && op === '÷' && num1 % num2 !== 0) {
+        errEl.textContent = '⚠️ 第一關除法題目必須能整除喔（請確認數字 1 可以被數字 2 整除）。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (lv >= 2 && num1 % num2 === 0) {
+        errEl.textContent = '⚠️ 第 2～4 關為有餘數除法關卡，請輸入不能整除的數字！';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      let ansType = 'normal';
+      let ans = op === '×' ? num1 * num2 : Math.floor(num1 / num2);
+      const keywords = kwRaw ? kwRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean) : [];
+
+      const newQ = {
+        id: Date.now(),
+        text, num1, op, num2, ans, ansType, unit, keywords
+      };
+
+      if (lv === 2) {
+        newQ.ansType = 'rem_drop_need';
+        newQ.remUnit = remUnit;
+        newQ.partAPrefix = finalPrefix || '最多可包成';
+        newQ.partBPrefix = '還欠';
+        newQ.partBSuffix = '才可多包一袋';
+      } else if (lv === 3) {
+        newQ.ansType = 'rem_ceil_need';
+        newQ.remUnit = remUnit;
+        newQ.partAPrefix = finalPrefix || '最少需要';
+        newQ.partBPrefix = '如果每個都放滿，最少要添加';
+        newQ.partBSuffix = '';
+      } else if (lv === 4) {
+        newQ.ansType = 'rem_put_in_one';
+        newQ.partAPrefix = finalPrefix || '每份有';
+        newQ.partRemPrefix = '還餘';
+        newQ.partBPrefix = '放入其中一份後共有';
+      }
+
+      if (!appData.customQuestions[lv]) appData.customQuestions[lv] = [];
+      appData.customQuestions[lv].unshift(newQ);
+      saveAppData();
+      document.getElementById('customQForm').reset();
+      document.getElementById('cqLevel').value = String(lv);
+      onCustomLevelChange();
+      renderCustomQuestionsList();
+      showToast(`✅ 已成功新增自訂題目到第 ${lv} 關！`, 'success');
+    }
+
+    function deleteCustomQuestion(lv, id) {
+      appData.customQuestions[lv] = (appData.customQuestions[lv] || []).filter(q => q.id !== id);
+      saveAppData();
+      renderCustomQuestionsList();
+    }
+
+    function renderCustomQuestionsList() {
+      const list = document.getElementById('customQList');
+      const allItems = [];
+      [1, 2, 3, 4].forEach(lv => {
+        (appData.customQuestions[lv] || []).forEach(q => allItems.push({ lv, q }));
+      });
+      document.getElementById('customQCount').textContent = allItems.length;
+      if (allItems.length === 0) {
+        list.innerHTML = '<div class="text-slate-400 text-center py-4 bg-slate-50 rounded-xl">暫未有自訂題目，歡迎在上方新增！</div>';
+        return;
+      }
+      list.innerHTML = allItems.map(({ lv, q }) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-xs font-black mb-1">第 ${lv} 關</span>
+            <div class="font-bold text-slate-800 whitespace-pre-line">${q.text}</div>
+            <div class="text-xs font-black text-sky-700 mt-1">橫式：${q.num1} ${q.op} ${q.num2}</div>
+          </div>
+          <button onclick="deleteCustomQuestion(${lv}, ${q.id})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-600 font-bold text-xs hover:bg-rose-200 shrink-0">
+            刪除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       14. TOAST NOTIFICATION HELPER (Replaces alert)
+       ========================================================================= */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        error: 'bg-rose-500 text-white border-rose-600',
+        success: 'bg-emerald-500 text-white border-emerald-600',
+        info: 'bg-slate-800 text-white border-slate-900'
+      };
+      toast.className = `pointer-events-auto px-5 py-3 rounded-2xl border-2 shadow-xl font-black text-sm sm:text-base text-center animate-pop ${styles[type] || styles.info}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    /* =========================================================================
+       15. KEYBOARD SUPPORT & INIT
+       ========================================================================= */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !document.getElementById('view-game').classList.contains('hidden')) {
+        if (!gameState.step1Done) {
+          checkEquation();
+        } else if (!gameState.step2Done) {
+          checkAnswer();
+        } else {
+          nextQuestion();
+        }
+      }
+    });
+
+    window.addEventListener('load', () => {
+      loadAppData();
+      buildMultTable();
+      renderLevelCards();
+      showView('view-home');
+    });
+  </script>
+</body>
+</html>
